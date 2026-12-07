@@ -4,2719 +4,294 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>MufroQuest — Petualangan Kosakata Bahasa Arab</title>
-  <!-- Custom SVG Data-URI Favicon -->
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%231e3a5f'/%3E%3Cstop offset='100%25' stop-color='%230f1e33'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='4' y='4' width='56' height='56' rx='14' fill='url(%23g)' stroke='%23d4af37' stroke-width='4'/%3E%3Cpath d='M18 22c6-3 11-2 14 2 3-4 8-5 14-2v22c-6-3-11-2-14 2-3-4-8-5-14-2V22z' fill='%23f6e7c1' stroke='%23b5892e' stroke-width='2'/%3E%3Ccircle cx='32' cy='15' r='3' fill='%23f3c64f'/%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='4' y='4' width='56' height='56' rx='14' fill='%230f1e33' stroke='%23f59e0b' stroke-width='4'/%3E%3Cpath d='M18 22c6-3 11-2 14 2 3-4 8-5 14-2v22c-6-3-11-2-14 2-3-4-8-5-14-2V22z' fill='%23fef3c7' stroke='%23d97706' stroke-width='2'/%3E%3Ccircle cx='32' cy='15' r='3' fill='%23fbbf24'/%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts for Clean UI & Clear Arabic Diacritaics (Harakat) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cinzel:wght@700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Cinzel:wght@700;800&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" />
   <style>
-    * {
-      box-sizing: border-box;
-      user-select: none;
-    }
-    html, body {
-      margin: 0;
-      padding: 0;
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
-      background-color: #0e1726;
-      color: #f8fafc;
-    }
-    .font-title {
-      font-family: 'Cinzel', serif;
-    }
-    .font-arabic {
-      font-family: 'Amiri', 'Traditional Arabic', serif;
-      direction: rtl;
-      unicode-bidi: isolate;
-      line-height: 1.55;
-    }
-    /* Custom scrollbar for Kamus Mufradat */
-    ::-webkit-scrollbar {
-      width: 8px;
-      height: 8px;
-    }
-    ::-webkit-scrollbar-track {
-      background: rgba(15, 23, 42, 0.7);
-      border-radius: 8px;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: rgba(212, 175, 55, 0.45);
-      border-radius: 8px;
-    }
-    ::-webkit-scrollbar-thumb:hover {
-      background: rgba(212, 175, 55, 0.75);
-    }
-    @keyframes pulseGlow {
-      0%, 100% { transform: scale(1); filter: drop-shadow(0 0 8px rgba(245, 197, 66, 0.35)); }
-      50% { transform: scale(1.03); filter: drop-shadow(0 0 18px rgba(245, 197, 66, 0.7)); }
-    }
-    .animate-emblem {
-      animation: pulseGlow 3.2s ease-in-out infinite;
-    }
-    @keyframes floatSlow {
-      0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-4px); }
-    }
-    .animate-float {
-      animation: floatSlow 2.6s ease-in-out infinite;
-    }
+    * { box-sizing: border-box; user-select: none; }
+    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; font-family: "Plus Jakarta Sans", sans-serif; background: #090d16; color: #f8fafc; }
+    .font-title { font-family: "Cinzel", serif; }
+    .font-arabic { font-family: "Amiri", serif; direction: rtl; unicode-bidi: isolate; line-height: 1.5; }
+    ::-webkit-scrollbar { width: 7px; }
+    ::-webkit-scrollbar-track { background: #0f172a; }
+    ::-webkit-scrollbar-thumb { background: #b45309; border-radius: 6px; }
   </style>
 </head>
 <body class="relative w-screen h-screen overflow-hidden bg-slate-950">
 
-  <!-- Full-Screen Main Game Canvas (Used for Overworld Exploration & Boss Duel) -->
+  <!-- Full-Screen Game Canvas -->
   <canvas id="gameCanvas" class="fixed inset-0 w-full h-full block z-0"></canvas>
 
-  <!-- ==================== 1. TITLE SCREEN / BERANDA ==================== -->
-  <div id="homeScreen" class="fixed inset-0 z-20 flex flex-col justify-between p-4 md:p-6 overflow-y-auto">
-    <!-- Layered Illustrated Backdrop Canvas for Beranda -->
-    <canvas id="homeBgCanvas" class="fixed inset-0 w-full h-full block -z-10"></canvas>
-
-    <!-- Top Header Bar -->
-    <header class="w-full max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-2.5 bg-slate-900/80 border border-amber-500/40 px-3.5 py-2 rounded-xl backdrop-blur-md shadow-lg">
-        <span class="w-3 h-3 rounded-full bg-amber-400 shadow-[0_0_10px_#fbbf24]"></span>
-        <span class="text-xs font-semibold tracking-wider text-amber-200 uppercase">Madrasi Chronicles • PC Edition</span>
+  <!-- ==================== 1. HOME SCREEN (STATIC MISSION CARDS) ==================== -->
+  <div id="home-screen" class="fixed inset-0 z-20 flex flex-col justify-between p-4 md:p-6 bg-gradient-to-b from-slate-900/95 via-slate-950/95 to-black/95 overflow-y-auto">
+    <!-- Top Header -->
+    <header class="w-full max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 bg-slate-900 border border-amber-500/40 px-3.5 py-2 rounded-xl shadow">
+        <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+        <span class="text-xs font-bold tracking-wider text-amber-200 uppercase">Madrasi Chronicles • PC Edition</span>
       </div>
-
-      <div class="flex items-center gap-2.5">
-        <button id="btnOpenKamus" class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-amber-400/50 text-amber-100 font-semibold text-sm shadow-lg transition active:scale-95 cursor-pointer">
-          <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
-          </svg>
+      <div class="flex items-center gap-2">
+        <button onclick="openKamus()" class="flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-amber-400/50 text-amber-100 font-bold text-xs md:text-sm shadow cursor-pointer transition">
           <span>KAMUS MUFRADAT</span>
-          <span id="kamusCountBadge" class="ml-1 px-2 py-0.5 text-xs rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30">0/72</span>
+          <span id="kamus-badge" class="px-2 py-0.5 text-xs rounded-full bg-amber-500/20 text-amber-300">0/72</span>
         </button>
-
-        <button id="btnOpenGuide" class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-sky-400/50 text-sky-100 font-semibold text-sm shadow-lg transition active:scale-95 cursor-pointer">
-          <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-          </svg>
-          <span>CARA BERMAIN</span>
+        <button onclick="openGuide()" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-sky-400/50 text-sky-100 font-bold text-xs md:text-sm shadow cursor-pointer transition">
+          CARA BERMAIN
         </button>
-
-        <button id="btnToggleSound" title="Suara Efek (SFX)" class="p-2.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-amber-400/50 text-amber-300 shadow-lg transition active:scale-95 cursor-pointer">
-          <svg id="iconSoundOn" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
-          </svg>
-          <svg id="iconSoundOff" class="w-5 h-5 hidden text-rose-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15zM17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2" />
-          </svg>
+        <button id="btn-sound" onclick="toggleSound()" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-amber-400/50 text-amber-300 font-bold text-xs md:text-sm shadow cursor-pointer transition">
+          SFX: ON
         </button>
       </div>
     </header>
 
-    <!-- Center Emblem & 3 Mission Cards -->
+    <!-- Title Emblem & Hardcoded 3 Mission Cards -->
     <main class="w-full max-w-6xl mx-auto my-auto flex flex-col items-center gap-5 py-2">
-      <!-- Emblem Header -->
-      <div class="animate-emblem relative flex flex-col items-center text-center px-8 py-4 rounded-2xl bg-gradient-to-b from-slate-900/95 via-slate-900/90 to-slate-950/95 border-2 border-amber-400/70 shadow-[0_12px_35px_rgba(0,0,0,0.65)]">
-        <div class="flex items-center gap-3">
-          <svg class="w-8 h-8 text-amber-400" viewBox="0 0 64 64" fill="none">
-            <path d="M14 18c8-4 14-2 18 3 4-5 10-7 18-3v28c-8-4-14-2-18 3-4-5-10-7-18-3V18z" fill="#f59e0b" fill-opacity="0.25" stroke="#fbbf24" stroke-width="3"/>
-            <circle cx="32" cy="11" r="3.5" fill="#fde68a"/>
-          </svg>
-          <h1 class="font-title text-3xl md:text-5xl font-extrabold tracking-wider text-transparent bg-clip-text bg-gradient-to-b from-amber-200 via-amber-400 to-amber-600">
-            MUFROQUEST
-          </h1>
-          <svg class="w-8 h-8 text-amber-400" viewBox="0 0 64 64" fill="none">
-            <path d="M32 10l5 13 14 2-10 9 3 14-12-7-12 7 3-14-10-9 14-2 5-13z" fill="#f59e0b" fill-opacity="0.25" stroke="#fbbf24" stroke-width="3"/>
-          </svg>
-        </div>
-        <p class="text-xs md:text-sm font-medium tracking-widest uppercase text-amber-100/90 mt-1">
+      <div class="text-center px-8 py-3.5 rounded-2xl bg-slate-900/95 border-2 border-amber-400/70 shadow-2xl">
+        <h1 class="font-title text-3xl md:text-5xl font-extrabold tracking-wider text-transparent bg-clip-text bg-gradient-to-b from-amber-200 via-amber-400 to-amber-600">
+          MUFROQUEST
+        </h1>
+        <p class="text-xs md:text-sm font-semibold tracking-widest uppercase text-amber-100/90 mt-1">
           Petualangan Kosakata Bahasa Arab
         </p>
       </div>
 
-      <!-- 3 Mission Cards Grid -->
-      <div id="missionCardsGrid" class="w-full grid grid-cols-1 md:grid-cols-3 gap-5">
-        <!-- Populated dynamically with Canvas portraits & mission info -->
+      <!-- Hardcoded #mission-grid so cards NEVER fail to render -->
+      <div id="mission-grid" class="w-full grid grid-cols-1 md:grid-cols-3 gap-5">
+        <!-- MISSION 1: TARIQ -->
+        <div class="flex flex-col justify-between bg-slate-900/95 border-2 border-emerald-500/50 hover:border-emerald-400 rounded-2xl p-4 shadow-2xl transition hover:-translate-y-1">
+          <div>
+            <div class="relative w-full h-36 rounded-xl overflow-hidden border border-emerald-500/40 mb-3 bg-gradient-to-b from-emerald-900 to-slate-950 flex items-center justify-center">
+              <svg viewBox="0 0 220 120" class="w-full h-full">
+                <circle cx="175" cy="28" r="14" fill="#fef08a" opacity="0.7"/>
+                <polygon points="10,120 55,48 100,120" fill="#064e3b"/>
+                <polygon points="130,120 180,42 225,120" fill="#065f46"/>
+                <rect x="0" y="96" width="220" height="24" fill="#14532d"/>
+                <!-- Tariq Hero SVG -->
+                <g transform="translate(110, 62)">
+                  <rect x="-14" y="-8" width="28" height="32" rx="6" fill="#15803d" stroke="#fbbf24" stroke-width="1.5"/>
+                  <circle cx="0" cy="-22" r="14" fill="#f1c29b"/>
+                  <rect x="-14" y="-31" width="28" height="7" rx="3" fill="#065f46"/>
+                  <rect x="-14" y="-26" width="28" height="2" fill="#fbbf24"/>
+                  <circle cx="-4" cy="-21" r="2" fill="#0f172a"/>
+                  <circle cx="5" cy="-21" r="2" fill="#0f172a"/>
+                  <path d="M-3 -14 Q1 -11 5 -14" stroke="#7c2d12" stroke-width="1.8" fill="none"/>
+                  <line x1="20" y1="26" x2="26" y2="-30" stroke="#78350f" stroke-width="3.5"/>
+                  <polygon points="26,-38 31,-29 26,-21 21,-29" fill="#38bdf8"/>
+                </g>
+              </svg>
+              <span class="absolute top-2 left-2 px-2.5 py-0.5 rounded-lg bg-slate-950/90 border border-emerald-400/50 text-[11px] font-bold text-emerald-300">
+                MISI 1 • 3 PETA
+              </span>
+            </div>
+            <h2 class="text-base md:text-lg font-extrabold text-emerald-300 leading-snug">
+              Misi 1: Tariq — Bara di Lembah Pegunungan
+            </h2>
+            <p class="text-xs md:text-sm text-slate-300 mt-1.5 leading-relaxed">
+              Pulihkan mata air utama yang mengering dan tersegel kekuatan batu purba demi menyelamatkan desa.
+            </p>
+          </div>
+          <button onclick="startMission('tariq')" class="mt-4 w-full py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 text-slate-950 font-extrabold text-sm tracking-wider shadow-lg cursor-pointer transition active:scale-95">
+            MULAI MISI TARIQ
+          </button>
+        </div>
+
+        <!-- MISSION 2: NABIL -->
+        <div class="flex flex-col justify-between bg-slate-900/95 border-2 border-amber-500/50 hover:border-amber-400 rounded-2xl p-4 shadow-2xl transition hover:-translate-y-1">
+          <div>
+            <div class="relative w-full h-36 rounded-xl overflow-hidden border border-amber-500/40 mb-3 bg-gradient-to-b from-amber-900 to-slate-950 flex items-center justify-center">
+              <svg viewBox="0 0 220 120" class="w-full h-full">
+                <rect x="24" y="34" width="38" height="66" fill="#44403c"/>
+                <path d="M145 100 V54 A24 24 0 0 1 193 54 V100 Z" fill="#292524" stroke="#78716c" stroke-width="3"/>
+                <rect x="0" y="96" width="220" height="24" fill="#292524"/>
+                <!-- Nabil Hero SVG -->
+                <g transform="translate(110, 62)">
+                  <rect x="-14" y="-8" width="28" height="32" rx="6" fill="#78350f" stroke="#fbbf24" stroke-width="1.5"/>
+                  <path d="M-16 -20 A16 16 0 0 1 16 -20 L14 -8 L-14 -8 Z" fill="#92400e"/>
+                  <circle cx="0" cy="-21" r="13" fill="#eab68c"/>
+                  <circle cx="-4" cy="-21" r="2" fill="#0f172a"/>
+                  <circle cx="5" cy="-21" r="2" fill="#0f172a"/>
+                  <path d="M-3 -14 L5 -14" stroke="#7c2d12" stroke-width="1.8"/>
+                  <polygon points="21,14 27,-24 20,-18" fill="#e2e8f0"/>
+                  <rect x="17" y="13" width="10" height="3" fill="#fbbf24"/>
+                </g>
+              </svg>
+              <span class="absolute top-2 left-2 px-2.5 py-0.5 rounded-lg bg-slate-950/90 border border-amber-400/50 text-[11px] font-bold text-amber-300">
+                MISI 2 • 3 PETA
+              </span>
+            </div>
+            <h2 class="text-base md:text-lg font-extrabold text-amber-300 leading-snug">
+              Misi 2: Nabil — Bayang di Balik Reruntuhan Kota Tua
+            </h2>
+            <p class="text-xs md:text-sm text-slate-300 mt-1.5 leading-relaxed">
+              Hentikan sindikat pemburu barang kuno gelap yang menjarah situs kota tua.
+            </p>
+          </div>
+          <button onclick="startMission('nabil')" class="mt-4 w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-extrabold text-sm tracking-wider shadow-lg cursor-pointer transition active:scale-95">
+            MULAI MISI NABIL
+          </button>
+        </div>
+
+        <!-- MISSION 3: RIZAL -->
+        <div class="flex flex-col justify-between bg-slate-900/95 border-2 border-sky-500/50 hover:border-sky-400 rounded-2xl p-4 shadow-2xl transition hover:-translate-y-1">
+          <div>
+            <div class="relative w-full h-36 rounded-xl overflow-hidden border border-sky-500/40 mb-3 bg-gradient-to-b from-sky-900 to-slate-950 flex items-center justify-center">
+              <svg viewBox="0 0 220 120" class="w-full h-full">
+                <polygon points="0,120 0,36 72,120" fill="#1e3a8a"/>
+                <polygon points="155,120 220,30 220,120" fill="#172554"/>
+                <rect x="0" y="96" width="220" height="24" fill="#0f172a"/>
+                <!-- Rizal Hero SVG -->
+                <g transform="translate(110, 62)">
+                  <rect x="-14" y="-8" width="28" height="32" rx="6" fill="#1e3a8a" stroke="#38bdf8" stroke-width="1.5"/>
+                  <rect x="-13" y="-11" width="26" height="6" rx="2" fill="#dc2626"/>
+                  <circle cx="0" cy="-22" r="14" fill="#e5ae82"/>
+                  <path d="M-14 -24 A14 14 0 0 1 14 -24 Z" fill="#1f2937"/>
+                  <circle cx="-4" cy="-21" r="2" fill="#0f172a"/>
+                  <circle cx="5" cy="-21" r="2" fill="#0f172a"/>
+                  <path d="M-3 -14 Q1 -11 5 -14" stroke="#7c2d12" stroke-width="1.8" fill="none"/>
+                  <line x1="21" y1="26" x2="25" y2="-32" stroke="#78350f" stroke-width="3.5"/>
+                  <polygon points="25,-40 30,-26 20,-27" fill="#93c5fd"/>
+                </g>
+              </svg>
+              <span class="absolute top-2 left-2 px-2.5 py-0.5 rounded-lg bg-slate-950/90 border border-sky-400/50 text-[11px] font-bold text-sky-300">
+                MISI 3 • 3 PETA
+              </span>
+            </div>
+            <h2 class="text-base md:text-lg font-extrabold text-sky-300 leading-snug">
+              Misi 3: Rizal — Mengamankan Jalur Bantuan
+            </h2>
+            <p class="text-xs md:text-sm text-slate-300 mt-1.5 leading-relaxed">
+              Buka jalur kiriman makanan dan obat-obatan untuk warga yang diblokir paksa oleh komplotan perampok.
+            </p>
+          </div>
+          <button onclick="startMission('rizal')" class="mt-4 w-full py-2.5 rounded-xl bg-gradient-to-r from-sky-400 to-sky-500 hover:from-sky-300 hover:to-sky-400 text-slate-950 font-extrabold text-sm tracking-wider shadow-lg cursor-pointer transition active:scale-95">
+            MULAI MISI RIZAL
+          </button>
+        </div>
       </div>
     </main>
 
-    <!-- Bottom PC Controls & Footer -->
-    <footer class="w-full max-w-5xl mx-auto flex flex-col items-center gap-1.5 text-center">
-      <div class="px-5 py-2 rounded-xl bg-slate-950/85 border border-amber-500/35 text-xs md:text-sm text-slate-200 shadow-lg backdrop-blur-md">
+    <!-- Bottom Footer -->
+    <footer class="w-full max-w-5xl mx-auto text-center">
+      <div class="inline-block px-5 py-2 rounded-xl bg-slate-900/90 border border-amber-500/35 text-xs md:text-sm text-slate-200 shadow">
         <span class="font-bold text-amber-300">KONTROL PC:</span>
-        <span class="mx-1.5">[W][A][S][D] / [Panah] Bergerak</span> •
-        <span class="mx-1.5">[Spasi] Ambil Mufradat</span> •
-        <span class="mx-1.5">[A / B / C / D] Jawab Duel</span> •
-        <span class="mx-1.5">[Mouse] Klik</span>
+        [W][A][S][D] / [Panah] Gerak • [Spasi] Ambil Mufradat • [A/B/C/D] atau Klik Jawab Duel
       </div>
-      <p class="text-xs text-slate-400 tracking-wide">
-        v0.1 Prototype • Madrasi Chronicles
-      </p>
     </footer>
   </div>
 
-  <!-- ==================== 2. OVERWORLD HUD (EXPLORATION) ==================== -->
-  <div id="overworldHud" class="fixed inset-0 z-10 pointer-events-none hidden flex-col justify-between p-4 md:p-5">
-    <!-- Top Row HUD -->
+  <!-- ==================== 2. OVERWORLD EXPLORATION HUD ==================== -->
+  <div id="explore-hud" class="fixed inset-0 z-10 pointer-events-none hidden flex-col justify-between p-4">
     <div class="flex items-start justify-between gap-4">
-      <!-- Top-Left Player Status Card -->
-      <div class="pointer-events-auto flex items-center gap-3.5 bg-slate-950/85 border-2 border-amber-500/50 rounded-2xl p-3 shadow-2xl backdrop-blur-md">
-        <canvas id="hudPortraitCanvas" width="56" height="56" class="w-14 h-14 rounded-xl border border-amber-400/60 bg-slate-900 shrink-0"></canvas>
-        <div class="min-w-[180px]">
-          <div class="flex items-center justify-between gap-2">
-            <span id="hudHeroName" class="font-bold text-sm text-amber-200 tracking-wide">TARIQ</span>
-            <span id="hudHpText" class="text-xs font-bold text-emerald-300">HP: 100/100</span>
-          </div>
-          <!-- HP Bar -->
-          <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden mt-1 border border-slate-700">
-            <div id="hudHpBar" class="h-full bg-gradient-to-r from-emerald-500 to-lime-400 transition-all duration-300" style="width: 100%"></div>
-          </div>
-          <div class="flex items-center justify-between gap-2 mt-1.5">
-            <span id="hudMapName" class="text-[11px] font-semibold text-amber-300/90 uppercase tracking-wider">PETA 1: HUTAN PINUS LEMBAH</span>
-            <span id="hudScrollCount" class="text-xs font-bold px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-300 border border-amber-400/30">0 / 8</span>
-          </div>
+      <div class="pointer-events-auto bg-slate-950/90 border-2 border-amber-500/50 rounded-2xl p-3.5 shadow-xl min-w-[240px]">
+        <div class="flex items-center justify-between text-xs font-bold">
+          <span id="hud-hero-name" class="text-amber-300 uppercase">TARIQ</span>
+          <span id="hud-hp-text" class="text-emerald-300">HP: 100/100</span>
+        </div>
+        <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden mt-1.5">
+          <div id="hud-hp-bar" class="h-full bg-emerald-400 transition-all" style="width: 100%"></div>
+        </div>
+        <div class="flex items-center justify-between mt-2">
+          <span id="hud-map-title" class="text-[11px] font-bold text-amber-200 uppercase">PETA 1: HUTAN PINUS</span>
+          <span id="hud-scroll-count" class="text-xs font-extrabold px-2 py-0.5 rounded bg-amber-500/20 text-amber-300">0/8</span>
         </div>
       </div>
 
-      <!-- Top-Right Mission Objective & Quick Buttons -->
       <div class="pointer-events-auto flex flex-col items-end gap-2">
-        <div class="bg-slate-950/85 border-2 border-amber-500/50 rounded-2xl px-4 py-2.5 shadow-2xl backdrop-blur-md text-right max-w-xs">
-          <div class="text-[11px] font-bold uppercase tracking-wider text-amber-400">Target Peta</div>
-          <p id="hudObjectiveText" class="text-xs md:text-sm text-slate-100 font-medium mt-0.5">
-            Kumpulkan 8 Mufradat lalu hadapi penjaga area!
-          </p>
+        <div class="bg-slate-950/90 border-2 border-amber-500/50 rounded-2xl px-4 py-2.5 text-right max-w-xs shadow-xl">
+          <div class="text-[10px] font-bold uppercase text-amber-400">Target Misi</div>
+          <p id="hud-objective" class="text-xs text-slate-100 mt-0.5">Kumpulkan 8 Mufradat dengan [SPASI], lalu hadapi Boss!</p>
         </div>
-        <div class="flex items-center gap-2">
-          <button id="btnHudKamus" class="px-3 py-1.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-amber-400/40 text-xs font-semibold text-amber-200 shadow-lg cursor-pointer transition">
-            [K] Kamus
-          </button>
-          <button id="btnHudSound" class="px-3 py-1.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-amber-400/40 text-xs font-semibold text-amber-200 shadow-lg cursor-pointer transition">
-            SFX: ON
-          </button>
-          <button id="btnHudMenu" class="px-3 py-1.5 rounded-xl bg-rose-950/90 hover:bg-rose-900 border border-rose-500/50 text-xs font-semibold text-rose-200 shadow-lg cursor-pointer transition">
-            [ESC] Beranda
-          </button>
+        <div class="flex gap-2">
+          <button onclick="openKamus()" class="px-3 py-1.5 rounded-xl bg-slate-900 border border-amber-400/50 text-xs font-bold text-amber-200 cursor-pointer">[K] Kamus</button>
+          <button onclick="returnHome()" class="px-3 py-1.5 rounded-xl bg-rose-950 border border-rose-500/50 text-xs font-bold text-rose-200 cursor-pointer">[ESC] Beranda</button>
         </div>
       </div>
     </div>
 
-    <!-- Center Floating Toast when Collecting a Scroll -->
-    <div id="scrollToast" class="hidden self-center bg-slate-950/95 border-2 border-amber-400 rounded-2xl px-6 py-4 shadow-[0_0_30px_rgba(251,191,36,0.35)] text-center max-w-md transition-all">
-      <div class="text-xs font-bold uppercase tracking-widest text-amber-400">Mufradat Ditemukan!</div>
-      <div id="toastArabic" class="font-arabic text-4xl font-bold text-white my-1">غَابَةٌ</div>
-      <div id="toastTranslit" class="text-sm italic text-amber-200">(ghābah)</div>
-      <div id="toastMeaning" class="text-lg font-bold text-emerald-300 mt-1">Hutan</div>
+    <!-- Scroll Pickup Toast -->
+    <div id="scroll-toast" class="hidden self-center bg-slate-950/95 border-2 border-amber-400 rounded-2xl px-6 py-3.5 text-center shadow-2xl">
+      <div class="text-[11px] font-bold uppercase text-amber-400">Mufradat Didapat!</div>
+      <div id="toast-ar" class="font-arabic text-4xl font-bold text-white my-0.5">غَابَةٌ</div>
+      <div id="toast-tr" class="text-xs italic text-amber-200">(ghābah)</div>
+      <div id="toast-idn" class="text-base font-extrabold text-emerald-300 mt-0.5">Hutan</div>
     </div>
 
-    <!-- Bottom Row HUD: Collected Slots + Control Hint -->
-    <div class="flex flex-wrap items-end justify-between gap-3">
-      <!-- Collected Mufradat Mini Cards -->
-      <div id="collectedSlotsBar" class="pointer-events-auto flex flex-wrap items-center gap-1.5 bg-slate-950/85 border border-amber-500/40 rounded-2xl p-2 shadow-xl backdrop-blur-md max-w-xl">
-        <!-- 8 mini slots rendered dynamically -->
-      </div>
-
-      <!-- Bottom Control Bar -->
-      <div class="bg-slate-950/85 border border-amber-500/40 rounded-xl px-4 py-2 text-xs text-slate-200 shadow-xl backdrop-blur-md">
-        Gunakan <span class="text-amber-300 font-bold">[W][A][S][D]</span> / <span class="text-amber-300 font-bold">[Panah]</span> berjalan • Tekan <span class="text-amber-300 font-bold">[SPASI]</span> saat dekat gulungan / Boss
+    <div class="flex flex-wrap items-end justify-between gap-2">
+      <div id="collected-bar" class="pointer-events-auto flex flex-wrap gap-1.5 bg-slate-950/90 border border-amber-500/40 rounded-2xl p-2 max-w-2xl"></div>
+      <div class="bg-slate-950/90 border border-amber-500/40 rounded-xl px-3.5 py-2 text-xs text-slate-200">
+        Gerak: <span class="text-amber-300 font-bold">WASD / Panah</span> • Ambil / Duel: <span class="text-amber-300 font-bold">SPASI</span>
       </div>
     </div>
   </div>
 
-  <!-- ==================== 3. BOSS DUEL HUD ==================== -->
-  <div id="duelHud" class="fixed inset-0 z-10 pointer-events-none hidden flex-col justify-between p-3 md:p-4">
-    <!-- Top Combatants Bar & Timer / Action Status Slot -->
+  <!-- ==================== 3. BOSS DUEL HUD (STRICT SPATIAL SEPARATION) ==================== -->
+  <div id="duel-hud" class="fixed inset-0 z-10 pointer-events-none hidden flex-col justify-between p-3 md:p-4">
+    <!-- Top Bar: Hero HP | Top-Center Timer OR Hit Status Banner | Boss HP -->
     <div class="w-full max-w-6xl mx-auto flex items-start justify-between gap-3">
-      <!-- Hero HP -->
-      <div class="flex items-center gap-3 bg-slate-950/90 border-2 border-emerald-500/50 rounded-2xl p-2.5 w-64 md:w-72 shadow-2xl shrink-0">
-        <canvas id="duelHeroPortrait" width="52" height="52" class="w-12 h-12 rounded-xl border border-emerald-400/60 bg-slate-900 shrink-0"></canvas>
-        <div class="w-full">
-          <div class="flex justify-between items-center text-xs font-bold">
-            <span id="duelHeroName" class="text-emerald-200 uppercase">TARIQ</span>
-            <span id="duelHeroHpText" class="text-emerald-300">100 / 100 HP</span>
+      <!-- Hero HP Box -->
+      <div class="bg-slate-950/90 border-2 border-emerald-500/60 rounded-2xl p-2.5 w-60 md:w-68 shadow-xl shrink-0">
+        <div class="flex justify-between text-xs font-extrabold">
+          <span id="duel-hero-name" class="text-emerald-300">TARIQ</span>
+          <span id="duel-hero-hp" class="text-emerald-200">100 / 100 HP</span>
+        </div>
+        <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden mt-1">
+          <div id="duel-hero-bar" class="h-full bg-emerald-400 transition-all" style="width: 100%"></div>
+        </div>
+        <span id="duel-phase-tag" class="mt-1.5 inline-block px-2 py-0.5 rounded text-[10px] font-extrabold uppercase bg-amber-500/20 text-amber-300">PERSIAPAN</span>
+      </div>
+
+      <!-- TOP-CENTER SLOT: Alternates cleanly between Circular 6.0s Timer AND Hit Status/Reason Banner -->
+      <div class="flex-1 flex flex-col items-center justify-center min-h-[78px]">
+        <div id="duel-timer-box" class="flex flex-col items-center">
+          <div class="w-16 h-16 rounded-full bg-slate-950/95 border-4 border-amber-400 flex items-center justify-center shadow-lg">
+            <span id="duel-timer-text" class="text-xl font-extrabold text-amber-300 tabular-nums">6.0s</span>
           </div>
-          <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden mt-1 border border-slate-700">
-            <div id="duelHeroHpBar" class="h-full bg-gradient-to-r from-emerald-500 to-teal-300 transition-all duration-300" style="width: 100%"></div>
-          </div>
-          <div id="duelPhaseBadge" class="mt-1 inline-block px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-400/40">
-            PERSIAPAN
-          </div>
+          <span id="duel-timer-label" class="mt-1 px-2.5 py-0.5 rounded-full bg-slate-950/90 text-[10px] font-bold uppercase text-slate-300">TIMER 6.0 DETIK</span>
+        </div>
+
+        <!-- Replaces timer circle immediately when answer is submitted or time expires -->
+        <div id="duel-status-banner" class="hidden max-w-md w-full bg-slate-950/95 border-2 border-amber-400 rounded-2xl px-4 py-2 text-center shadow-2xl">
+          <div id="duel-status-title" class="text-sm md:text-base font-extrabold text-amber-300">LIGHTNING STRIKE! Jawab cepat 1.2d</div>
+          <p id="duel-status-desc" class="text-xs text-slate-200 mt-0.5">Serangan kilat menghantam lawan!</p>
         </div>
       </div>
 
-      <!-- Center Slot: Alternates between Circular 6.0s Timer AND Action Status / Hit Reason Banner -->
-      <div class="flex-1 flex flex-col items-center justify-center min-h-[82px]">
-        <!-- Active Question Circular Timer -->
-        <div id="duelTimerBox" class="flex flex-col items-center">
-          <div id="duelTimerRing" class="w-16 h-16 md:w-18 md:h-18 rounded-full bg-slate-950/95 border-4 border-amber-400 flex flex-col items-center justify-center shadow-[0_0_25px_rgba(251,191,36,0.4)]">
-            <span id="duelTimerText" class="text-xl md:text-2xl font-extrabold text-amber-300 tabular-nums">6.0s</span>
-          </div>
-          <span id="duelTimerSub" class="mt-1 px-2.5 py-0.5 rounded-full bg-slate-950/90 border border-slate-700 text-[10px] font-bold tracking-wider uppercase text-slate-300">
-            TIMER 6.0 DETIK
-          </span>
+      <!-- Boss HP Box -->
+      <div class="bg-slate-950/90 border-2 border-rose-500/60 rounded-2xl p-2.5 w-60 md:w-68 shadow-xl shrink-0 text-right">
+        <div class="flex justify-between text-xs font-extrabold">
+          <span id="duel-boss-hp" class="text-rose-200">100 / 100 HP</span>
+          <span id="duel-boss-name" class="text-rose-300">PENJAGA RIMBA</span>
         </div>
-
-        <!-- Action Status & Hit/Dodge Reason Banner (Replaces Timer Circle during feedback) -->
-        <div id="duelStatusBanner" class="hidden max-w-md w-full bg-slate-950/95 border-2 border-amber-400 rounded-2xl px-4 py-2.5 text-center shadow-[0_0_25px_rgba(0,0,0,0.85)] backdrop-blur-md">
-          <div id="duelStatusTitle" class="text-sm md:text-base font-extrabold text-amber-300 tracking-wide">
-            LIGHTNING STRIKE! Jawab kilat 1.3s
-          </div>
-          <p id="duelStatusDetail" class="text-xs text-slate-200 mt-0.5 leading-snug">
-            Serangan petir menghantam telak ke lawan!
-          </p>
+        <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden mt-1">
+          <div id="duel-boss-bar" class="h-full bg-rose-500 transition-all ml-auto" style="width: 100%"></div>
         </div>
-      </div>
-
-      <!-- Boss HP -->
-      <div class="flex items-center gap-3 bg-slate-950/90 border-2 border-rose-500/50 rounded-2xl p-2.5 w-64 md:w-72 shadow-2xl shrink-0">
-        <div class="w-full text-right">
-          <div class="flex justify-between items-center text-xs font-bold">
-            <span id="duelBossHpText" class="text-rose-300">120 / 120 HP</span>
-            <span id="duelBossName" class="text-rose-200 uppercase">PENJAGA RIMBA</span>
-          </div>
-          <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden mt-1 border border-slate-700">
-            <div id="duelBossHpBar" class="h-full bg-gradient-to-l from-rose-600 to-orange-400 transition-all duration-300 ml-auto" style="width: 100%"></div>
-          </div>
-          <div id="duelBossTitle" class="mt-1 text-[10px] font-semibold text-rose-300/80 uppercase tracking-wider">
-            Penjaga Peta 1
-          </div>
-        </div>
-        <canvas id="duelBossPortrait" width="52" height="52" class="w-12 h-12 rounded-xl border border-rose-400/60 bg-slate-900 shrink-0"></canvas>
+        <span id="duel-boss-sub" class="mt-1.5 inline-block text-[10px] font-bold uppercase text-rose-300/80">Penjaga Area</span>
       </div>
     </div>
 
-    <!-- Center Dramatic Unnumbered Preparation Banner (Shown during 3.0s transition pause) -->
-    <div id="duelPrepBanner" class="hidden self-center my-auto max-w-xl w-full bg-slate-950/95 border-2 border-amber-400/80 rounded-2xl p-5 text-center shadow-[0_0_40px_rgba(0,0,0,0.85)] backdrop-blur-md">
-      <div id="duelPrepTag" class="inline-block px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-widest bg-amber-500/20 text-amber-300 border border-amber-400/40 mb-2">
-        GILIRAN MENYERANG
-      </div>
-      <p id="duelPrepMessage" class="text-base md:text-lg font-bold text-white leading-relaxed">
-        Kumpulkan fokusmu... hantam balik dengan mufradat!
-      </p>
-      <div class="w-48 h-1.5 bg-slate-800 rounded-full mx-auto mt-3.5 overflow-hidden">
-        <div id="duelPrepProgress" class="h-full bg-amber-400 transition-all duration-75" style="width: 0%"></div>
+    <!-- 3-Second Silent Preparation Banner (NO 3-2-1 countdown numbers) -->
+    <div id="duel-prep-banner" class="hidden self-center my-auto max-w-lg w-full bg-slate-950/95 border-2 border-amber-400 rounded-2xl p-5 text-center shadow-2xl">
+      <div id="duel-prep-title" class="text-sm md:text-base font-extrabold uppercase tracking-wider text-amber-300">GILIRAN MENYERANG — Bersiap!</div>
+      <p id="duel-prep-sub" class="text-xs md:text-sm text-slate-200 mt-1.5">Fokus pada mufradat peta ini dan serang secepat mungkin!</p>
+      <div class="w-44 h-1.5 bg-slate-800 rounded-full mx-auto mt-3 overflow-hidden">
+        <div id="duel-prep-bar" class="h-full bg-amber-400" style="width: 0%"></div>
       </div>
     </div>
 
-    <!-- Sleek Compact Bottom Question & 4 Options Panel (Kept ~26% height so characters stand fully visible above) -->
-    <div id="duelQuestionPanel" class="pointer-events-auto w-full max-w-4xl mx-auto flex flex-col items-center gap-2">
-      <!-- Arabic Question Box -->
-      <div class="w-full bg-slate-950/95 border-2 border-amber-400/70 rounded-xl px-4 py-2 text-center shadow-2xl flex flex-wrap items-center justify-center gap-3">
-        <span class="text-xs font-semibold uppercase tracking-wider text-amber-300/90">Arti kata:</span>
-        <span id="duelArabicWord" class="font-arabic text-3xl md:text-4xl font-bold text-white leading-normal">شَجَرَةٌ</span>
-        <span id="duelTranslitWord" class="text-sm md:text-base italic text-amber-200">({syajarah})</span>
+    <!-- Compact Bottom Question Panel (~30% height so Hero & Boss stand 100% visible above) -->
+    <div id="duel-panel" class="pointer-events-auto w-full max-w-4xl mx-auto flex flex-col gap-1.5">
+      <div class="w-full bg-slate-950/95 border-2 border-amber-400/80 rounded-xl px-4 py-1.5 flex items-center justify-center gap-3 shadow-xl">
+        <span class="text-xs font-bold uppercase text-amber-300">Arti kata:</span>
+        <span id="duel-q-ar" class="font-arabic text-3xl md:text-4xl font-bold text-white">شَجَرَةٌ</span>
+        <span id="duel-q-tr" class="text-sm italic text-amber-200">(syajarah)</span>
       </div>
 
-      <!-- 4 Answer Buttons [A] [B] [C] [D] -->
-      <div class="w-full grid grid-cols-2 gap-2">
-        <button data-opt="0" class="duel-opt-btn flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-slate-900/95 hover:bg-slate-800 border-2 border-slate-600 hover:border-amber-400 text-left transition cursor-pointer shadow-lg">
-          <span class="w-7 h-7 rounded-lg bg-amber-500/20 border border-amber-400/50 text-amber-300 text-sm font-extrabold flex items-center justify-center shrink-0">A</span>
-          <span class="opt-text text-sm md:text-base font-bold text-white truncate">Pohon</span>
+      <div class="w-full grid grid-cols-2 gap-1.5">
+        <button onclick="submitAnswer(0)" data-idx="0" class="duel-opt flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-slate-900/95 hover:bg-slate-800 border-2 border-slate-600 hover:border-amber-400 text-left cursor-pointer transition">
+          <span class="w-6 h-6 rounded bg-amber-500/20 border border-amber-400/50 text-amber-300 text-xs font-extrabold flex items-center justify-center shrink-0">A</span>
+          <span class="opt-label text-sm font-bold text-white truncate">Pohon</span>
         </button>
-        <button data-opt="1" class="duel-opt-btn flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-slate-900/95 hover:bg-slate-800 border-2 border-slate-600 hover:border-amber-400 text-left transition cursor-pointer shadow-lg">
-          <span class="w-7 h-7 rounded-lg bg-amber-500/20 border border-amber-400/50 text-amber-300 text-sm font-extrabold flex items-center justify-center shrink-0">B</span>
-          <span class="opt-text text-sm md:text-base font-bold text-white truncate">Daun</span>
-        </button>
-        <button data-opt="2" class="duel-opt-btn flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-slate-900/95 hover:bg-slate-800 border-2 border-slate-600 hover:border-amber-400 text-left transition cursor-pointer shadow-lg">
-          <span class="w-7 h-7 rounded-lg bg-amber-500/20 border border-amber-400/50 text-amber-300 text-sm font-extrabold flex items-center justify-center shrink-0">C</span>
-          <span class="opt-text text-sm md:text-base font-bold text-white truncate">Hutan</span>
-        </button>
-        <button data-opt="3" class="duel-opt-btn flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-slate-900/95 hover:bg-slate-800 border-2 border-slate-600 hover:border-amber-400 text-left transition cursor-pointer shadow-lg">
-          <span class="w-7 h-7 rounded-lg bg-amber-500/20 border border-amber-400/50 text-amber-300 text-sm font-extrabold flex items-center justify-center shrink-0">D</span>
-          <span class="opt-text text-sm md:text-base font-bold text-white truncate">Jalan</span>
-        </button>
-      </div>
-
-      <!-- Phase Rules Legend -->
-      <div id="duelRuleLegend" class="w-full px-3 py-1 rounded-lg bg-slate-950/90 border border-slate-700 text-center text-[11px] text-slate-300">
-        Serang: 0.0–2.0s = Lightning Strike (-35 HP) • 2.1–4.0s = Solid Hit (-20 HP) • 4.1–6.0s = Light Strike (-10 HP)
-      </div>
-    </div>
-  </div>
-
-  <!-- ==================== 4. MODALS (NARRATIVE, LOADING, KAMUS, GUIDE, OUTCOME) ==================== -->
-
-  <!-- Narrative Intro Modal (Mandatory Continue Button) -->
-  <div id="narrativeModal" class="fixed inset-0 z-30 hidden items-center justify-center bg-slate-950/85 backdrop-blur-md p-4">
-    <div class="max-w-2xl w-full bg-slate-900 border-2 border-amber-400/70 rounded-3xl p-6 md:p-8 shadow-2xl">
-      <div class="flex items-center justify-between gap-2 mb-3">
-        <span id="narrativeMissionBadge" class="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-400/40">
-          MISI 1 • PETA 1 DARI 3
-        </span>
-        <span id="narrativeThemeTag" class="text-xs font-semibold text-slate-400">Tema: Alam & Hutan</span>
-      </div>
-      <h2 id="narrativeTitle" class="font-title text-2xl md:text-3xl font-extrabold text-amber-200 mb-3">
-        Hutan Pinus Lembah
-      </h2>
-      <p id="narrativeBody" class="text-sm md:text-base text-slate-200 leading-relaxed bg-slate-950/70 border border-slate-800 rounded-2xl p-4 mb-6">
-        Narasi pembuka peta...
-      </p>
-      <div class="flex justify-end">
-        <button id="btnNarrativeContinue" class="px-6 py-3 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-extrabold text-sm tracking-wide shadow-lg cursor-pointer transition active:scale-95">
-          Lanjutkan Petualangan →
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Map Transition / Loading Modal (Zero Soft-Lock with Explicit Continue Button) -->
-  <div id="transitionModal" class="fixed inset-0 z-30 hidden items-center justify-center bg-slate-950/90 backdrop-blur-md p-4">
-    <div class="max-w-xl w-full bg-slate-900 border-2 border-emerald-400/70 rounded-3xl p-6 md:p-8 text-center shadow-2xl">
-      <div class="inline-block px-3 py-1 rounded-full text-xs font-bold uppercase tracking-widest bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 mb-2">
-        AREA BERHASIL DIAMANKAN
-      </div>
-      <h2 id="transitionTitle" class="font-title text-2xl md:text-3xl font-extrabold text-white mb-2">
-        Penjaga Area Dikalahkan!
-      </h2>
-      <p id="transitionDesc" class="text-sm text-slate-300 mb-5">
-        Bersiap melanjutkan perjalanan ke wilayah berikutnya...
-      </p>
-
-      <!-- Visual Loading Progress Bar -->
-      <div class="w-full h-3 bg-slate-800 rounded-full overflow-hidden border border-slate-700 mb-2">
-        <div id="transitionBar" class="h-full bg-gradient-to-r from-emerald-500 via-amber-400 to-emerald-400 transition-all duration-100" style="width: 0%"></div>
-      </div>
-      <div id="transitionStatusText" class="text-xs font-semibold text-amber-300 mb-6">Memuat jalur peta berikutnya... 100%</div>
-
-      <button id="btnTransitionContinue" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-extrabold text-sm tracking-wide shadow-lg cursor-pointer transition active:scale-95">
-        Lanjutkan ke Peta Berikutnya →
-      </button>
-    </div>
-  </div>
-
-  <!-- Defeat / Retry Modal -->
-  <div id="defeatModal" class="fixed inset-0 z-30 hidden items-center justify-center bg-slate-950/90 backdrop-blur-md p-4">
-    <div class="max-w-md w-full bg-slate-900 border-2 border-rose-500/70 rounded-3xl p-6 md:p-8 text-center shadow-2xl">
-      <div class="inline-block px-3 py-1 rounded-full text-xs font-bold uppercase tracking-widest bg-rose-500/20 text-rose-300 border border-rose-400/40 mb-2">
-        PERTARUNGAN TERHENTI
-      </div>
-      <h2 class="font-title text-2xl font-extrabold text-rose-200 mb-2">Tenagamu Habis!</h2>
-      <p class="text-sm text-slate-300 mb-6">
-        Jangan menyerah! Pelajari kembali arti mufradat di peta ini dan ulangi duel melawan penjaga area.
-      </p>
-      <div class="flex flex-col sm:flex-row gap-3">
-        <button id="btnRetryDuel" class="flex-1 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-sm cursor-pointer transition">
-          Ulangi Duel
-        </button>
-        <button id="btnDefeatHome" class="flex-1 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-sm border border-slate-600 cursor-pointer transition">
-          Kembali ke Beranda
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Kamus Mufradat Modal (72 Words Searchable & Filterable) -->
-  <div id="kamusModal" class="fixed inset-0 z-40 hidden items-center justify-center bg-slate-950/90 backdrop-blur-md p-4">
-    <div class="max-w-5xl w-full max-h-[88vh] flex flex-col bg-slate-900 border-2 border-amber-400/70 rounded-3xl p-5 md:p-6 shadow-2xl">
-      <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-800">
-        <div>
-          <h2 class="font-title text-2xl font-extrabold text-amber-300">Kamus Mufradat MufroQuest</h2>
-          <p class="text-xs text-slate-400">Daftar lengkap 72 kosakata bahasa Arab berharakat dari seluruh 3 Misi (9 Peta).</p>
-        </div>
-        <button id="btnCloseKamus" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs border border-slate-600 cursor-pointer">
-          Tutup [ESC]
-        </button>
-      </div>
-
-      <!-- Search & Mission Filter -->
-      <div class="flex flex-wrap items-center gap-3 my-4">
-        <input id="kamusSearchInput" type="text" placeholder="Cari arti Indonesia, transliterasi, atau kata Arab..." class="flex-1 min-w-[220px] px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-700 focus:border-amber-400 outline-none text-sm text-white" />
-        <div class="flex flex-wrap gap-1.5">
-          <button data-filter="all" class="kamus-filter-btn px-3 py-2 rounded-xl text-xs font-bold bg-amber-500 text-slate-950 cursor-pointer">Semua (72)</button>
-          <button data-filter="tariq" class="kamus-filter-btn px-3 py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer">Tariq (24)</button>
-          <button data-filter="nabil" class="kamus-filter-btn px-3 py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer">Nabil (24)</button>
-          <button data-filter="rizal" class="kamus-filter-btn px-3 py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer">Rizal (24)</button>
-        </div>
-      </div>
-
-      <!-- Grid of Vocabulary Cards -->
-      <div id="kamusGrid" class="flex-1 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 pr-1">
-        <!-- Populated by JS -->
-      </div>
-    </div>
-  </div>
-
-  <!-- Cara Bermain Modal -->
-  <div id="guideModal" class="fixed inset-0 z-40 hidden items-center justify-center bg-slate-950/90 backdrop-blur-md p-4">
-    <div class="max-w-3xl w-full max-h-[88vh] overflow-y-auto bg-slate-900 border-2 border-sky-400/70 rounded-3xl p-6 md:p-8 shadow-2xl">
-      <div class="flex items-center justify-between pb-4 border-b border-slate-800 mb-5">
-        <h2 class="font-title text-2xl font-extrabold text-sky-300">Panduan Bermain MufroQuest</h2>
-        <button id="btnCloseGuide" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs border border-slate-600 cursor-pointer">
-          Tutup
-        </button>
-      </div>
-
-      <div class="space-y-4 text-sm text-slate-200">
-        <div class="p-4 rounded-2xl bg-slate-950/80 border border-slate-800">
-          <h3 class="font-bold text-amber-300 mb-1">1. Eksplorasi Peta & Kumpulkan 8 Mufradat</h3>
-          <p>Gunakan tombol <span class="text-amber-300 font-semibold">[W][A][S][D]</span> atau <span class="text-amber-300 font-semibold">[Panah]</span> untuk berjalan di peta. Dekati gulungan kosakata yang bercahaya lalu tekan <span class="text-amber-300 font-semibold">[SPASI]</span> untuk mempelajari dan menyimpannya. Setelah 8 mufradat terkumpul, dekati penjaga/Boss area untuk memulai duel.</p>
-        </div>
-
-        <div class="p-4 rounded-2xl bg-slate-950/80 border border-slate-800">
-          <h3 class="font-bold text-emerald-300 mb-1">2. Jeda Persiapan 3 Detik & Timer Duel 6 Detik</h3>
-          <p>Setiap pergantian giliran serang dan bertahan diawali jeda persiapan singkat (3 detik) agar kamu siap membaca soal. Setelah itu muncul soal mufradat dari peta aktif beserta 4 pilihan <span class="text-amber-300 font-semibold">[A] [B] [C] [D]</span> dan waktu <span class="text-amber-300 font-semibold">6.0 detik</span>.</p>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-          <div class="p-4 rounded-2xl bg-slate-950/80 border border-amber-500/30">
-            <h4 class="font-bold text-amber-300 mb-2">Aturan Fase Menyerang (Ke Musuh)</h4>
-            <ul class="space-y-1 text-xs text-slate-300">
-              <li>• <span class="text-amber-300 font-bold">0.0 – 2.0 detik:</span> Lightning Strike (-35 HP)</li>
-              <li>• <span class="text-sky-300 font-bold">2.1 – 4.0 detik:</span> Solid Hit (-20 HP)</li>
-              <li>• <span class="text-emerald-300 font-bold">4.1 – 6.0 detik:</span> Light Strike (-10 HP)</li>
-              <li>• <span class="text-rose-400 font-bold">Salah / Waktu Habis:</span> 0 HP (Meleset)</li>
-            </ul>
-          </div>
-          <div class="p-4 rounded-2xl bg-slate-950/80 border border-rose-500/30">
-            <h4 class="font-bold text-rose-300 mb-2">Aturan Fase Bertahan (Ke Kita)</h4>
-            <ul class="space-y-1 text-xs text-slate-300">
-              <li>• <span class="text-amber-300 font-bold">0.0 – 1.0 detik:</span> 0 HP + Counter (-5 HP ke musuh)</li>
-              <li>• <span class="text-emerald-300 font-bold">1.1 – 2.0 detik:</span> 0 HP (Dodge bersih)</li>
-              <li>• <span class="text-sky-300 font-bold">2.1 – 3.5 detik:</span> -10 HP ke kita</li>
-              <li>• <span class="text-orange-300 font-bold">3.6 – 6.0 detik:</span> -20 HP ke kita</li>
-              <li>• <span class="text-rose-400 font-bold">Salah / Waktu Habis:</span> -30 HP (Critical Hit)</li>
-            </ul>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <script>
-    /**
-     * ============================================================================
-     * MUFROQUEST (v0.1 Prototype • Madrasi Chronicles)
-     * Self-contained HTML5 Canvas + Web Audio API + Game State Engine
-     * ============================================================================
-     */
-
-    // ==================== 1. COMPLETE 72-WORD VOCABULARY DATA ====================
-    const MISSIONS = [
-      {
-        id: 'tariq',
-        number: 1,
-        heroName: 'TARIQ',
-        title: 'Bara di Lembah Pegunungan',
-        summary: 'Pulihkan mata air suci yang tersegel batu purba demi desa.',
-        stakeQuestion: 'Mampukah Tariq menembus segel batu purba sebelum lembah kering sepenuhnya?',
-        themeColor: '#10b981',
-        accentHex: '#34d399',
-        maps: [
-          {
-            id: 'tariq-1',
-            name: 'Hutan Pinus Lembah',
-            themeLabel: 'Alam, Pepohonan & Arah',
-            bgStyle: 'pine_forest',
-            bossName: 'PENJAGA RIMBA',
-            bossTitle: 'Penjaga Hutan Pinus',
-            bossMaxHp: 90,
-            narrative: 'Mata air desa mulai menyusut. Tariq melangkah memasuki Hutan Pinus Lembah untuk mengumpulkan delapan mufradat alam sebelum menghadapi Penjaga Rimba yang menutup jalur menuju ngarai.',
-            words: [
-              { id: 't1_1', ar: 'غَابَةٌ', tr: 'ghābah', idn: 'Hutan' },
-              { id: 't1_2', ar: 'شَجَرَةٌ', tr: 'syajarah', idn: 'Pohon' },
-              { id: 't1_3', ar: 'وَرَقَةٌ', tr: 'waraqah', idn: 'Daun' },
-              { id: 't1_4', ar: 'رِيحٌ', tr: 'rīḥ', idn: 'Angin' },
-              { id: 't1_5', ar: 'طَرِيقٌ', tr: 'ṭarīq', idn: 'Jalan' },
-              { id: 't1_6', ar: 'مَشَى', tr: 'masyā', idn: 'Berjalan' },
-              { id: 't1_7', ar: 'أَمَامَ', tr: 'amāma', idn: 'Di depan' },
-              { id: 't1_8', ar: 'خَلْفَ', tr: 'khalfa', idn: 'Di belakang' }
-            ]
-          },
-          {
-            id: 'tariq-2',
-            name: 'Ngarai Batu Kering',
-            themeLabel: 'Gunung, Cuaca & Medan',
-            bgStyle: 'dry_canyon',
-            bossName: 'GOLEM CADAS',
-            bossTitle: 'Penjaga Ngarai Kering',
-            bossMaxHp: 110,
-            narrative: 'Hawa terik menyengat di Ngarai Batu Kering. Tebing cadas menjulang tanpa setetes air. Kuasai delapan kosakata medan pegunungan untuk meruntuhkan pertahanan Golem Cadas!',
-            words: [
-              { id: 't2_1', ar: 'جَبَلٌ', tr: 'jabal', idn: 'Gunung' },
-              { id: 't2_2', ar: 'صَخْرَةٌ', tr: 'ṣakhrah', idn: 'Batu besar' },
-              { id: 't2_3', ar: 'حَارٌّ', tr: 'ḥārr', idn: 'Panas' },
-              { id: 't2_4', ar: 'شَمْسٌ', tr: 'syams', idn: 'Matahari' },
-              { id: 't2_5', ar: 'جَافٌّ', tr: 'jāff', idn: 'Kering' },
-              { id: 't2_6', ar: 'صَعِدَ', tr: "ṣa'ida", idn: 'Mendaki / Naik' },
-              { id: 't2_7', ar: 'نَزَلَ', tr: 'nazala', idn: 'Turun' },
-              { id: 't2_8', ar: 'قَوِيٌّ', tr: 'qawiyy', idn: 'Kuat' }
-            ]
-          },
-          {
-            id: 'tariq-3',
-            name: 'Hulu Mata Air Suci',
-            themeLabel: 'Air, Cahaya & Keselamatan',
-            bgStyle: 'sacred_spring',
-            bossName: 'BOSS BATU PURBA',
-            bossTitle: 'Penyegel Mata Air Suci',
-            bossMaxHp: 130,
-            narrative: 'Akhirnya Tariq tiba di Hulu Mata Air Suci! Kristal batu purba raksasa menyumbat aliran air utama. Kumpulkan delapan mufradat terakhir untuk membebaskan mata air desa!',
-            words: [
-              { id: 't3_1', ar: 'مَاءٌ', tr: "mā'", idn: 'Air' },
-              { id: 't3_2', ar: 'نَبْعٌ', tr: "nab'", idn: 'Mata air' },
-              { id: 't3_3', ar: 'بَارِدٌ', tr: 'bārid', idn: 'Dingin' },
-              { id: 't3_4', ar: 'نُورٌ', tr: 'nūr', idn: 'Cahaya' },
-              { id: 't3_5', ar: 'جَرَى', tr: 'jarā', idn: 'Mengalir' },
-              { id: 't3_6', ar: 'فَتَحَ', tr: 'fataḥa', idn: 'Membuka' },
-              { id: 't3_7', ar: 'صَافٍ', tr: 'ṣāfin', idn: 'Jernih' },
-              { id: 't3_8', ar: 'نَجَاةٌ', tr: 'najāh', idn: 'Keselamatan' }
-            ]
-          }
-        ]
-      },
-      {
-        id: 'nabil',
-        number: 2,
-        heroName: 'NABIL',
-        title: 'Bayang di Balik Reruntuhan Kota Tua',
-        summary: 'Hentikan sindikat pemburu barang kuno yang menjarah kota tua.',
-        stakeQuestion: 'Akankah Nabil berhasil mengamankan prasasti warisan sebelum sindikat kabur?',
-        themeColor: '#f59e0b',
-        accentHex: '#fbbf24',
-        maps: [
-          {
-            id: 'nabil-1',
-            name: 'Gerbang Kota Tua',
-            themeLabel: 'Bangunan, Pintu & Penjaga',
-            bgStyle: 'ancient_gate',
-            bossName: 'PENJAGA GERBANG',
-            bossTitle: 'Kaki Tangan Sindikat',
-            bossMaxHp: 95,
-            narrative: 'Jejak kaki sindikat pemburu artefak mengarah ke Gerbang Kota Tua. Nabil harus menyusup masuk dengan menguasai delapan mufradat seputar bangunan dan gerbang kuno.',
-            words: [
-              { id: 'n1_1', ar: 'بَابٌ', tr: 'bāb', idn: 'Pintu / Gerbang' },
-              { id: 'n1_2', ar: 'سُورٌ', tr: 'sūr', idn: 'Tembok / Benteng' },
-              { id: 'n1_3', ar: 'قَدِيمٌ', tr: 'qadīm', idn: 'Kuno / Lama' },
-              { id: 'n1_4', ar: 'مَدِينَةٌ', tr: 'madīnah', idn: 'Kota' },
-              { id: 'n1_5', ar: 'دَخَلَ', tr: 'dakhala', idn: 'Masuk' },
-              { id: 'n1_6', ar: 'خَرَجَ', tr: 'kharaja', idn: 'Keluar' },
-              { id: 'n1_7', ar: 'حَارِسٌ', tr: 'ḥāris', idn: 'Penjaga' },
-              { id: 'n1_8', ar: 'مِفْتَاحٌ', tr: 'miftāḥ', idn: 'Kunci' }
-            ]
-          },
-          {
-            id: 'nabil-2',
-            name: 'Lorong Bawah Tanah',
-            themeLabel: 'Kegelapan, Pencarian & Bayangan',
-            bgStyle: 'underground_tunnel',
-            bossName: 'BAYANG LORONG',
-            bossTitle: 'Pengintai Bawah Tanah',
-            bossMaxHp: 115,
-            narrative: 'Di balik gerbang terdapat Lorong Bawah Tanah yang gelap dan sempit. Dengan cahaya lentera, Nabil menelusuri jejak sindikat menggunakan delapan mufradat pencarian.',
-            words: [
-              { id: 'n2_1', ar: 'مَظْلَمٌ', tr: 'maẓlam', idn: 'Gelap' },
-              { id: 'n2_2', ar: 'تَحْتَ', tr: 'taḥta', idn: 'Di bawah' },
-              { id: 'n2_3', ar: 'طَوِيلٌ', tr: 'ṭawīl', idn: 'Panjang' },
-              { id: 'n2_4', ar: 'ضَيِّقٌ', tr: 'ḍayyiq', idn: 'Sempit' },
-              { id: 'n2_5', ar: 'بَحَثَ', tr: 'baḥatha', idn: 'Mencari' },
-              { id: 'n2_6', ar: 'وَجَدَ', tr: 'wajada', idn: 'Menemukan' },
-              { id: 'n2_7', ar: 'صَوْتٌ', tr: 'ṣawt', idn: 'Suara' },
-              { id: 'n2_8', ar: 'ظِلٌّ', tr: 'ẓill', idn: 'Bayangan' }
-            ]
-          },
-          {
-            id: 'nabil-3',
-            name: 'Balai Prasasti Utama',
-            themeLabel: 'Kitab, Catatan & Kemenangan',
-            bgStyle: 'inscription_hall',
-            bossName: 'KETUA SINDIKAT',
-            bossTitle: 'Penjarah Prasasti Utama',
-            bossMaxHp: 135,
-            narrative: 'Balai Prasasti Utama sudah di depan mata! Ketua Sindikat tengah mencoba membongkar kitab dan catatan sejarah. Hentikan dia dengan penguasaan mufradatmu!',
-            words: [
-              { id: 'n3_1', ar: 'كِتَابٌ', tr: 'kitāb', idn: 'Kitab / Buku' },
-              { id: 'n3_2', ar: 'رِسَالَةٌ', tr: 'risālah', idn: 'Pesan / Catatan' },
-              { id: 'n3_3', ar: 'غُرْفَةٌ', tr: 'ghurfah', idn: 'Ruangan / Balai' },
-              { id: 'n3_4', ar: 'حَفِظَ', tr: 'ḥafiẓa', idn: 'Menjaga / Menyimpan' },
-              { id: 'n3_5', ar: 'قَرَأَ', tr: "qara'a", idn: 'Membaca' },
-              { id: 'n3_6', ar: 'كَتَبَ', tr: 'kataba', idn: 'Menulis' },
-              { id: 'n3_7', ar: 'سِرٌّ', tr: 'sirr', idn: 'Rahasia' },
-              { id: 'n3_8', ar: 'نَصْرٌ', tr: 'naṣr', idn: 'Kemenangan' }
-            ]
-          }
-        ]
-      },
-      {
-        id: 'rizal',
-        number: 3,
-        heroName: 'RIZAL',
-        title: 'Mengamankan Jalur Bantuan',
-        summary: 'Buka jalur makanan dan obat-obatan yang diblokir perampok.',
-        stakeQuestion: 'Sanggupkah Rizal menembus blokade ngarai demi keselamatan rombongan bantuan?',
-        themeColor: '#38bdf8',
-        accentHex: '#7dd3fc',
-        maps: [
-          {
-            id: 'rizal-1',
-            name: 'Persimpangan Jurang Batu',
-            themeLabel: 'Arah, Jarak & Kewaspadaan',
-            bgStyle: 'cliff_crossroads',
-            bossName: 'PENGAWAS JURANG',
-            bossTitle: 'Pengintai Jalur Setapak',
-            bossMaxHp: 95,
-            narrative: 'Iring-iringan logistik tertahan di Persimpangan Jurang Batu. Rizal maju lebih dulu memetakan arah kanan-kiri dan jarak aman sebelum menghadapi Pengawas Jurang.',
-            words: [
-              { id: 'r1_1', ar: 'مَفْرَقٌ', tr: 'mafraq', idn: 'Persimpangan' },
-              { id: 'r1_2', ar: 'حُفْرَةٌ', tr: 'ḥufrah', idn: 'Jurang / Lubang' },
-              { id: 'r1_3', ar: 'قَرِيبٌ', tr: 'qarīb', idn: 'Dekat' },
-              { id: 'r1_4', ar: 'بَعِيدٌ', tr: "ba'īd", idn: 'Jauh' },
-              { id: 'r1_5', ar: 'يَمِينٌ', tr: 'yamīn', idn: 'Kanan' },
-              { id: 'r1_6', ar: 'يَسَارٌ', tr: 'yasār', idn: 'Kiri' },
-              { id: 'r1_7', ar: 'اِنْتَبَهَ', tr: 'intabaha', idn: 'Waspada / Memperhatikan' },
-              { id: 'r1_8', ar: 'سَرِيعٌ', tr: "sarī'", idn: 'Cepat' }
-            ]
-          },
-          {
-            id: 'rizal-2',
-            name: 'Bekas Pos Singgah',
-            themeLabel: 'Waktu, Bekal & Keamanan',
-            bgStyle: 'waystation_camp',
-            bossName: 'PERAMPOK POS',
-            bossTitle: 'Pencegat Bekal Perjalanan',
-            bossMaxHp: 115,
-            narrative: 'Menjelang petang, Rizal mencapai Bekas Pos Singgah tempat perbekalan sempat dihadang. Kuasai delapan mufradat waktu dan perbekalan untuk merebut kembali pos ini.',
-            words: [
-              { id: 'r2_1', ar: 'صَبَاحٌ', tr: 'ṣabāḥ', idn: 'Pagi' },
-              { id: 'r2_2', ar: 'مَسَاءٌ', tr: "masā'", idn: 'Sore / Petang' },
-              { id: 'r2_3', ar: 'لَيْلٌ', tr: 'layl', idn: 'Malam' },
-              { id: 'r2_4', ar: 'اِسْتَرَاحَ', tr: 'istarāḥa', idn: 'Beristirahat' },
-              { id: 'r2_5', ar: 'اِنْتَظَرَ', tr: 'intaẓara', idn: 'Menunggu' },
-              { id: 'r2_6', ar: 'زَادٌ', tr: 'zād', idn: 'Bekal' },
-    // ==================== 4. ARTICULATED CHARACTER & PORTRAIT RENDERER ====================
-    function drawExpressiveCharacter(ctx, opts) {
-      const {
-        x, y, scale = 1, facing = 1,
-        type = 'tariq', // 'tariq' | 'nabil' | 'rizal' | 'boss_forest' | 'boss_rock' | 'boss_gate' | 'boss_shadow' | 'boss_bandit'
-        anim = 'idle',
-        animProgress = 0,
-        time = 0,
-        isPortrait = false
-      } = opts;
-
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.scale(scale * facing, scale);
-
-      // Idle breathing & walk bobbing
-      const breath = Math.sin(time * 3.4) * 2.2;
-      let offsetX = 0;
-      let offsetY = isPortrait ? 0 : breath;
-      let tilt = 0;
-
-      if (anim === 'walk') {
-        offsetY = Math.abs(Math.sin(time * 11)) * -4.5;
-        tilt = Math.sin(time * 11) * 0.05;
-      } else if (anim === 'attack') {
-        const lunge = Math.sin(Math.min(1, animProgress) * Math.PI);
-        offsetX = lunge * 75;
-        tilt = lunge * 0.16;
-        // Motion dash afterimage
-        if (!isPortrait && lunge > 0.25) {
-          ctx.save();
-          ctx.globalAlpha = 0.22;
-          ctx.fillStyle = '#38bdf8';
-          ctx.beginPath();
-          ctx.ellipse(-22, -16, 16, 38, 0.15, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.restore();
-        }
-      } else if (anim === 'dodge') {
-        const backstep = Math.sin(Math.min(1, animProgress) * Math.PI);
-        offsetX = -backstep * 46;
-        tilt = -backstep * 0.22;
-        if (!isPortrait) {
-          ctx.save();
-          ctx.globalAlpha = 0.26;
-          ctx.fillStyle = '#34d399';
-          ctx.beginPath();
-          ctx.ellipse(26, -18, 16, 36, -0.15, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.restore();
-        }
-      } else if (anim === 'counter') {
-        const parry = Math.sin(Math.min(1, animProgress) * Math.PI);
-        offsetX = parry * 36;
-        tilt = parry * 0.12;
-      } else if (anim === 'hurt') {
-        const recoil = Math.sin(Math.min(1, animProgress) * Math.PI);
-        offsetX = -recoil * 28;
-        tilt = -recoil * 0.16;
-      }
-
-      ctx.translate(offsetX, offsetY);
-      ctx.rotate(tilt);
-
-      const isBoss = type.startsWith('boss_');
-
-      // Ground shadow (only when not portrait)
-      if (!isPortrait) {
-        ctx.fillStyle = 'rgba(0, 0, 0, 0.42)';
-        ctx.beginPath();
-        ctx.ellipse(0, isBoss ? 52 : 44, isBoss ? 38 : 24, isBoss ? 10 : 7, 0, 0, Math.PI * 2);
-        ctx.fill();
-      }
-
-      if (!isBoss) {
-        // ===== ARTICULATED HERO RENDERER (TARIQ, NABIL, RIZAL) =====
-        const palette = {
-          tariq: {
-            tunic: '#15803d', tunicDark: '#14532d', trim: '#fbbf24',
-            scarf: '#ecfdf5', headWrap: '#065f46', hair: '#291d18',
-            skin: '#f1c29b', skinShadow: '#d99b6c', pants: '#1e293b', weaponGlow: '#38bdf8'
-          },
-          nabil: {
-            tunic: '#78350f', tunicDark: '#451a03', trim: '#f59e0b',
-            scarf: '#fef3c7', headWrap: '#92400e', hair: '#1c1917',
-            skin: '#eab68c', skinShadow: '#ce9063', pants: '#292524', weaponGlow: '#fbbf24'
-          },
-          rizal: {
-            tunic: '#1e3a8a', tunicDark: '#172554', trim: '#38bdf8',
-            scarf: '#dc2626', headWrap: '#1d4ed8', hair: '#1f2937',
-            skin: '#e5ae82', skinShadow: '#c98a5b', pants: '#0f172a', weaponGlow: '#60a5fa'
-          }
-        }[type] || {
-          tunic: '#15803d', tunicDark: '#14532d', trim: '#fbbf24',
-          scarf: '#ecfdf5', headWrap: '#065f46', hair: '#291d18',
-          skin: '#f1c29b', skinShadow: '#d99b6c', pants: '#1e293b', weaponGlow: '#38bdf8'
-        };
-
-        // Flowing cape / scarf tail behind shoulders
-        const wave = Math.sin(time * 5.2) * 4.5;
-        ctx.fillStyle = palette.scarf;
-        ctx.beginPath();
-        ctx.moveTo(-8, -18);
-        ctx.quadraticCurveTo(-30, -10 + wave, -36, 14 + wave);
-        ctx.lineTo(-16, 10);
-        ctx.closePath();
-        ctx.fill();
-
-        // Articulated Legs & Boots (Athletic combat stance when not portrait)
-        if (!isPortrait) {
-          const walkSwing = anim === 'walk' ? Math.sin(time * 11) * 7 : 0;
-          // Back leg
-          ctx.save();
-          ctx.translate(-6 - walkSwing * 0.4, 12);
-          ctx.rotate(-0.14);
-          ctx.fillStyle = palette.pants;
-          ctx.beginPath();
-          ctx.roundRect(-4.5, 0, 9, 20, 4);
-          ctx.fill();
-          ctx.fillStyle = '#451a03';
-          ctx.beginPath();
-          ctx.roundRect(-5, 18, 12, 12, 3);
-          ctx.fill();
-          ctx.restore();
-
-          // Front leg
-          ctx.save();
-          ctx.translate(6 + walkSwing * 0.4, 12);
-          ctx.rotate(0.16);
-          ctx.fillStyle = palette.pants;
-          ctx.beginPath();
-          ctx.roundRect(-4.5, 0, 9, 20, 4);
-          ctx.fill();
-          ctx.fillStyle = '#78350f';
-          ctx.beginPath();
-          ctx.roundRect(-4, 18, 13, 12, 3);
-          ctx.fill();
-          ctx.restore();
-
-          // Tunic lower skirt hem
-          ctx.fillStyle = palette.tunicDark;
-          ctx.beginPath();
-          ctx.moveTo(-14, 8);
-          ctx.lineTo(14, 8);
-          ctx.lineTo(17, 20);
-          ctx.lineTo(-17, 20);
-          ctx.closePath();
-          ctx.fill();
-        }
-
-        // Back Arm
-        ctx.save();
-        ctx.translate(-12, -14);
-        ctx.rotate(anim === 'attack' ? -0.4 : 0.25);
-        ctx.fillStyle = palette.tunicDark;
-        ctx.beginPath();
-        ctx.roundRect(-4, 0, 8, 16, 4);
-        ctx.fill();
-        ctx.fillStyle = palette.skinShadow;
-        ctx.beginPath();
-        ctx.arc(0, 17, 4, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-
-        // Articulated Torso & Shoulder Pauldrons
-        const torsoGrad = ctx.createLinearGradient(-15, -20, 15, 12);
-        torsoGrad.addColorStop(0, palette.tunic);
-        torsoGrad.addColorStop(1, palette.tunicDark);
-        ctx.fillStyle = torsoGrad;
-        ctx.beginPath();
-        ctx.moveTo(-15, -18);
-        ctx.lineTo(15, -18);
-        ctx.lineTo(13, 10);
-        ctx.lineTo(-13, 10);
-        ctx.closePath();
-        ctx.fill();
-        ctx.strokeStyle = palette.trim;
-        ctx.lineWidth = 1.8;
-        ctx.stroke();
-
-        // Chest V-trim & Belt
-        ctx.strokeStyle = palette.trim;
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(-7, -18);
-        ctx.lineTo(0, -5);
-        ctx.lineTo(7, -18);
-        ctx.stroke();
-
-        ctx.fillStyle = '#451a03';
-        ctx.fillRect(-14, 5, 28, 5);
-        ctx.fillStyle = palette.trim;
-        ctx.beginPath();
-        ctx.roundRect(-4, 4, 8, 7, 2);
-        ctx.fill();
-
-        // Front Arm + Hero Signature Weapon
-        ctx.save();
-        const armAngle =
-          anim === 'attack' ? -0.85 :
-          anim === 'counter' ? -0.45 :
-          0.12 + Math.sin(time * 3.2) * 0.04;
-        ctx.translate(12, -13);
-        ctx.rotate(armAngle);
-
-        // Upper/lower arm sleeve
-        ctx.fillStyle = palette.tunic;
-        ctx.beginPath();
-        ctx.roundRect(-4, 0, 8.5, 16, 4);
-        ctx.fill();
-        // Hand
-        ctx.fillStyle = palette.skin;
-        ctx.beginPath();
-        ctx.arc(0.5, 17, 4.2, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Signature Weapon per Hero
-        if (type === 'tariq') {
-          // Glowing Spirit Staff
-          ctx.strokeStyle = '#78350f';
-          ctx.lineWidth = 4;
-          ctx.beginPath();
-          ctx.moveTo(-4, 34);
-          ctx.lineTo(12, -26);
-          ctx.stroke();
-          // Crystal Staff Head
-          ctx.fillStyle = palette.weaponGlow;
-          ctx.shadowColor = palette.weaponGlow;
-          ctx.shadowBlur = anim === 'attack' ? 14 : 6;
-          ctx.beginPath();
-          ctx.moveTo(13, -36);
-          ctx.lineTo(19, -26);
-          ctx.lineTo(12, -18);
-          ctx.lineTo(6, -27);
-          ctx.closePath();
-          ctx.fill();
-          ctx.shadowBlur = 0;
-        } else if (type === 'nabil') {
-          // Relic Explorer Scimitar / Blade
-          ctx.fillStyle = '#78350f';
-          ctx.fillRect(-2, 13, 5, 10);
-          ctx.fillStyle = '#fbbf24';
-          ctx.fillRect(-6, 11, 13, 3.5);
-          ctx.fillStyle = '#e2e8f0';
-          ctx.beginPath();
-          ctx.moveTo(-2, 11);
-          ctx.quadraticCurveTo(8, -10, 4, -30);
-          ctx.lineTo(-3, -24);
-          ctx.closePath();
-          ctx.fill();
-        } else {
-          // Rizal Vanguard Spear
-          ctx.strokeStyle = '#78350f';
-          ctx.lineWidth = 3.8;
-          ctx.beginPath();
-          ctx.moveTo(-3, 36);
-          ctx.lineTo(10, -28);
-          ctx.stroke();
-          ctx.fillStyle = '#93c5fd';
-          ctx.beginPath();
-          ctx.moveTo(12, -40);
-          ctx.lineTo(16, -24);
-          ctx.lineTo(5, -26);
-          ctx.closePath();
-          ctx.fill();
-        }
-        ctx.restore();
-
-        // Neck
-        ctx.fillStyle = palette.skinShadow;
-        ctx.fillRect(-4, -22, 8, 6);
-
-        // Head with subtle face shading
-        const headGrad = ctx.createRadialGradient(4, -34, 3, 0, -32, 16);
-        headGrad.addColorStop(0, palette.skin);
-        headGrad.addColorStop(1, palette.skinShadow);
-        ctx.fillStyle = headGrad;
-        ctx.beginPath();
-        ctx.arc(0, -32, 14.5, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Hair / Headband / Hood detail per hero
-        if (type === 'tariq') {
-          ctx.fillStyle = palette.hair;
-          ctx.beginPath();
-          ctx.arc(-1, -35, 15.2, Math.PI * 0.92, Math.PI * 2.08);
-          ctx.fill();
-          // Emerald & Gold Headband
-          ctx.fillStyle = palette.headWrap;
-          ctx.beginPath();
-          ctx.roundRect(-14.5, -40, 29, 6.5, 3);
-          ctx.fill();
-          ctx.fillStyle = palette.trim;
-          ctx.fillRect(-14, -35.5, 28, 2);
-        } else if (type === 'nabil') {
-          // Desert Explorer Hood
-          ctx.fillStyle = palette.headWrap;
-          ctx.beginPath();
-          ctx.arc(-1, -33, 17, Math.PI * 0.76, Math.PI * 2.24);
-          ctx.fill();
-          ctx.strokeStyle = palette.trim;
-          ctx.lineWidth = 1.6;
-          ctx.stroke();
-        } else {
-          // Rizal Spiky Hair + Red Scarf Collar
-          ctx.fillStyle = palette.hair;
-          ctx.beginPath();
-          ctx.arc(0, -35, 15.5, Math.PI * 0.88, Math.PI * 2.12);
-          ctx.fill();
-          ctx.fillStyle = '#dc2626';
-          ctx.beginPath();
-          ctx.roundRect(-14, -20, 28, 6.5, 3);
-          ctx.fill();
-        }
-
-        // Expressive Face (Eyes, Eyebrows, Mouth)
-        const isBlinking = Math.sin(time * 1.7) > 0.96 && anim === 'idle';
-        ctx.fillStyle = '#0f172a';
-        if (isBlinking) {
-          ctx.fillRect(2, -32, 5, 1.8);
-          ctx.fillRect(9.5, -32, 4, 1.8);
-        } else {
-          const eyeRadius = anim === 'hurt' ? 2.7 : 2.2;
-          ctx.beginPath();
-          ctx.arc(4.5, -32, eyeRadius, 0, Math.PI * 2);
-          ctx.arc(11.2, -32, eyeRadius * 0.92, 0, Math.PI * 2);
-          ctx.fill();
-          // Eye highlight
-          ctx.fillStyle = '#ffffff';
-          ctx.beginPath();
-          ctx.arc(5.1, -32.7, 0.85, 0, Math.PI * 2);
-          ctx.arc(11.8, -32.7, 0.8, 0, Math.PI * 2);
-          ctx.fill();
-        }
-
-        // Dynamic Eyebrows
-        ctx.strokeStyle = '#1e1b18';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        if (anim === 'attack' || anim === 'counter') {
-          ctx.moveTo(1.5, -37);
-          ctx.lineTo(7, -34.8);
-          ctx.moveTo(14.2, -37);
-          ctx.lineTo(9.2, -34.8);
-        } else if (anim === 'hurt') {
-          ctx.moveTo(1.5, -35);
-          ctx.lineTo(7, -37);
-          ctx.moveTo(14.2, -35);
-          ctx.lineTo(9.2, -37);
-        } else {
-          ctx.moveTo(2, -36);
-          ctx.lineTo(7, -36);
-          ctx.moveTo(9.2, -36);
-          ctx.lineTo(13.8, -36);
-        }
-        ctx.stroke();
-
-        // Expressive Mouth
-        ctx.strokeStyle = '#7c2d12';
-        ctx.fillStyle = '#7c2d12';
-        ctx.lineWidth = 1.8;
-        if (anim === 'attack') {
-          ctx.beginPath();
-          ctx.ellipse(8, -24, 3.6, 2.7, 0, 0, Math.PI * 2);
-          ctx.fill();
-        } else if (anim === 'hurt') {
-          ctx.beginPath();
-          ctx.arc(8, -22, 3.2, Math.PI * 1.1, Math.PI * 1.9);
-          ctx.stroke();
-        } else {
-          ctx.beginPath();
-          ctx.arc(8, -25.5, 3.2, 0.15 * Math.PI, 0.85 * Math.PI);
-          ctx.stroke();
-        }
-
-      } else {
-        // ===== IMPOSING ARTICULATED BOSS RENDERER =====
-        const bossStyles = {
-          boss_forest: { body: '#14532d', bodyDark: '#052e16', armor: '#65a30d', crystal: '#a3e635', eye: '#fef08a' },
-          boss_rock: { body: '#475569', bodyDark: '#1e293b', armor: '#64748b', crystal: '#38bdf8', eye: '#7dd3fc' },
-          boss_gate: { body: '#78350f', bodyDark: '#451a03', armor: '#b45309', crystal: '#fbbf24', eye: '#fde047' },
-          boss_shadow: { body: '#312e81', bodyDark: '#1e1b4b', armor: '#4338ca', crystal: '#c084fc', eye: '#f472b6' },
-          boss_bandit: { body: '#7f1d1d', bodyDark: '#450a0a', armor: '#b91c1c', crystal: '#fb923c', eye: '#fde047' }
-        }[type] || { body: '#475569', bodyDark: '#1e293b', armor: '#64748b', crystal: '#38bdf8', eye: '#7dd3fc' };
-
-        // Boss Legs (when not portrait)
-        if (!isPortrait) {
-          ctx.fillStyle = bossStyles.bodyDark;
-          ctx.beginPath();
-          ctx.roundRect(-20, 22, 15, 26, 5);
-          ctx.roundRect(5, 22, 15, 26, 5);
-          ctx.fill();
-          ctx.strokeStyle = bossStyles.armor;
-          ctx.lineWidth = 2;
-          ctx.stroke();
-        }
-
-        // Bulky Armored Torso
-        const bGrad = ctx.createLinearGradient(-26, -26, 26, 26);
-        bGrad.addColorStop(0, bossStyles.body);
-        bGrad.addColorStop(1, bossStyles.bodyDark);
-        ctx.fillStyle = bGrad;
-        ctx.beginPath();
-        ctx.moveTo(-28, -24);
-        ctx.lineTo(28, -24);
-        ctx.lineTo(22, 24);
-        ctx.lineTo(-22, 24);
-        ctx.closePath();
-        ctx.fill();
-        ctx.strokeStyle = bossStyles.armor;
-        ctx.lineWidth = 3;
-        ctx.stroke();
-
-        // Core Crystal on Chest
-        ctx.fillStyle = bossStyles.crystal;
-        ctx.beginPath();
-        ctx.moveTo(0, -12);
-        ctx.lineTo(9, 0);
-        ctx.lineTo(0, 12);
-        ctx.lineTo(-9, 0);
-        ctx.closePath();
-        ctx.fill();
-
-        // Shoulder Pauldrons & Spikes
-        ctx.fillStyle = bossStyles.armor;
-        ctx.beginPath();
-        ctx.arc(-28, -14, 14, 0, Math.PI * 2);
-        ctx.arc(28, -14, 14, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.fillStyle = bossStyles.crystal;
-        ctx.beginPath();
-        ctx.moveTo(-30, -32);
-        ctx.lineTo(-22, -16);
-        ctx.lineTo(-36, -16);
-        ctx.closePath();
-        ctx.moveTo(30, -32);
-        ctx.lineTo(36, -16);
-        ctx.lineTo(22, -16);
-        ctx.closePath();
-        ctx.fill();
-
-        // Articulated Heavy Arms & Fists
-        const fistPush = anim === 'attack' ? 32 : 0;
-        ctx.fillStyle = bossStyles.body;
-        ctx.beginPath();
-        ctx.roundRect(22, -12, 14 + fistPush * 0.6, 26, 7);
-        ctx.fill();
-        ctx.fillStyle = bossStyles.armor;
-        ctx.beginPath();
-        ctx.arc(32 + fistPush, 12, 13, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Boss Head
-        ctx.fillStyle = bossStyles.body;
-        ctx.beginPath();
-        ctx.roundRect(-18, -50, 36, 26, 9);
-        ctx.fill();
-        ctx.strokeStyle = bossStyles.armor;
-        ctx.lineWidth = 2.5;
-        ctx.stroke();
-
-        // Forehead Crystal Horn
-        ctx.fillStyle = bossStyles.crystal;
-        ctx.beginPath();
-        ctx.moveTo(0, -58);
-        ctx.lineTo(7, -45);
-        ctx.lineTo(0, -38);
-        ctx.lineTo(-7, -45);
-        ctx.closePath();
-        ctx.fill();
-
-        // Glowing Expressive Boss Eyes
-        ctx.fillStyle = bossStyles.eye;
-        ctx.beginPath();
-        ctx.ellipse(5, -36, 3.8, anim === 'hurt' ? 1.8 : 3.1, 0, 0, Math.PI * 2);
-        ctx.ellipse(14, -36, 3.2, anim === 'hurt' ? 1.8 : 2.8, 0, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Roaring Mouth
-        ctx.fillStyle = '#0f172a';
-        ctx.beginPath();
-        ctx.roundRect(1, -29, 15, anim === 'attack' ? 7 : 3.5, 2);
-        ctx.fill();
-      }
-
-      ctx.restore();
-    }
-
-    function getBossVisualType(mapBgStyle) {
-      if (mapBgStyle === 'pine_forest') return 'boss_forest';
-      if (mapBgStyle === 'dry_canyon' || mapBgStyle === 'sacred_spring') return 'boss_rock';
-      if (mapBgStyle === 'ancient_gate' || mapBgStyle === 'inscription_hall') return 'boss_gate';
-      if (mapBgStyle === 'underground_tunnel') return 'boss_shadow';
-      return 'boss_bandit';
-    }
-
-    // ==================== 5. LAYERED ENVIRONMENT / MAP RENDERERS ====================
-    function drawMapBackground(ctx, w, h, bgStyle, time) {
-      ctx.save();
-
-      if (bgStyle === 'pine_forest') {
-        // Sky & Meadow Base
-        const grad = ctx.createLinearGradient(0, 0, 0, h);
-        grad.addColorStop(0, '#5a8f69');
-        grad.addColorStop(0.45, '#4b7d58');
-        grad.addColorStop(1, '#365e41');
-        ctx.fillStyle = grad;
-        ctx.fillRect(0, 0, w, h);
-
-        // Winding Dirt Path
-        ctx.strokeStyle = '#c8a97e';
-        ctx.lineWidth = 74;
-        ctx.lineCap = 'round';
-        ctx.beginPath();
-        ctx.moveTo(60, h * 0.72);
-        ctx.bezierCurveTo(w * 0.35, h * 0.78, w * 0.52, h * 0.52, w * 0.86, h * 0.34);
-        ctx.stroke();
-
-        ctx.strokeStyle = '#dfC39d';
-        ctx.lineWidth = 54;
-        ctx.stroke();
-
-        // Stream / River + Wooden Bridge
-        ctx.fillStyle = '#38bdf8';
-        ctx.beginPath();
-        ctx.moveTo(w * 0.42, 0);
-        ctx.quadraticCurveTo(w * 0.55, h * 0.45, w * 0.72, h);
-        ctx.lineTo(w * 0.81, h);
-        ctx.quadraticCurveTo(w * 0.64, h * 0.45, w * 0.51, 0);
-        ctx.closePath();
-        ctx.fill();
-
-        // Wooden Bridge across stream
-        ctx.save();
-        ctx.translate(w * 0.61, h * 0.48);
-        ctx.rotate(-0.42);
-        ctx.fillStyle = '#78350f';
-        ctx.fillRect(-48, -32, 96, 64);
-        ctx.strokeStyle = '#fbbf24';
-        ctx.lineWidth = 2;
-        ctx.strokeRect(-48, -32, 96, 64);
-        ctx.restore();
-
-        // Decorative Pine Trees around borders
-        const pines = [
-          [90, 140], [220, 110], [360, 135], [120, 290], [880, 125],
-          [1040, 160], [1150, 290], [110, 620], [290, 660], [920, 640], [1120, 610]
-        ];
-        pines.forEach(([px, py]) => {
-          const sx = (px / 1280) * w;
-          const sy = (py / 720) * h;
-          drawPineTree(ctx, sx, sy, 1);
-        });
-
-      } else if (bgStyle === 'dry_canyon') {
-        const grad = ctx.createLinearGradient(0, 0, 0, h);
-        grad.addColorStop(0, '#9a3412');
-        grad.addColorStop(0.5, '#c2410c');
-        grad.addColorStop(1, '#7c2d12');
-        ctx.fillStyle = grad;
-        ctx.fillRect(0, 0, w, h);
-
-        // Sandstone path
-        ctx.strokeStyle = '#fdba74';
-        ctx.lineWidth = 78;
-        ctx.lineCap = 'round';
-        ctx.beginPath();
-        ctx.moveTo(80, h * 0.68);
-        ctx.quadraticCurveTo(w * 0.5, h * 0.6, w * 0.86, h * 0.36);
-        ctx.stroke();
-
-        // Scattered Boulders & Mesa Cliffs
-        const rocks = [[150, 150], [380, 120], [820, 140], [1080, 190], [180, 610], [890, 620]];
-        rocks.forEach(([rx, ry]) => {
-          drawRockCluster(ctx, (rx / 1280) * w, (ry / 720) * h, '#57534e', '#a8a29e');
-        });
-
-      } else if (bgStyle === 'sacred_spring') {
-        const grad = ctx.createLinearGradient(0, 0, 0, h);
-        grad.addColorStop(0, '#0f766e');
-        grad.addColorStop(0.5, '#115e59');
-        grad.addColorStop(1, '#134e4a');
-        ctx.fillStyle = grad;
-        ctx.fillRect(0, 0, w, h);
-
-        // Glowing Sacred Spring Pool
-        const glow = 0.7 + Math.sin(time * 3) * 0.15;
-        ctx.fillStyle = `rgba(56, 189, 248, ${glow})`;
-        ctx.beginPath();
-        ctx.ellipse(w * 0.78, h * 0.34, 150, 95, -0.2, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.strokeStyle = '#bae6fd';
-        ctx.lineWidth = 4;
-        ctx.stroke();
-
-        // Stone walkway
-        ctx.strokeStyle = '#cbd5e1';
-        ctx.lineWidth = 68;
-        ctx.lineCap = 'round';
-        ctx.beginPath();
-        ctx.moveTo(90, h * 0.7);
-        ctx.quadraticCurveTo(w * 0.45, h * 0.65, w * 0.75, h * 0.42);
-        ctx.stroke();
-
-      } else if (bgStyle === 'ancient_gate') {
-        const grad = ctx.createLinearGradient(0, 0, 0, h);
-        grad.addColorStop(0, '#44403c');
-        grad.addColorStop(0.5, '#57534e');
-        grad.addColorStop(1, '#292524');
-        ctx.fillStyle = grad;
-        ctx.fillRect(0, 0, w, h);
-
-        // Ancient Cobblestone Road
-        ctx.strokeStyle = '#a8a29e';
-        ctx.lineWidth = 82;
-        ctx.lineCap = 'round';
-        ctx.beginPath();
-        ctx.moveTo(90, h * 0.72);
-        ctx.lineTo(w * 0.85, h * 0.34);
-        ctx.stroke();
-
-        // Ruined Stone Archway near Boss
-        ctx.strokeStyle = '#d6d3d1';
-        ctx.lineWidth = 18;
-        ctx.beginPath();
-        ctx.arc(w * 0.82, h * 0.28, 65, Math.PI, 0);
-        ctx.stroke();
-
-      } else if (bgStyle === 'underground_tunnel') {
-        ctx.fillStyle = '#0f172a';
-        ctx.fillRect(0, 0, w, h);
-
-        // Tunnel Stone Floor
-        ctx.strokeStyle = '#1e293b';
-        ctx.lineWidth = 130;
-        ctx.lineCap = 'round';
-        ctx.beginPath();
-        ctx.moveTo(80, h * 0.7);
-        ctx.quadraticCurveTo(w * 0.48, h * 0.45, w * 0.85, h * 0.35);
-        ctx.stroke();
-
-        // Warm Lantern Pools
-        [[0.25, 0.3], [0.55, 0.25], [0.82, 0.32]].forEach(([lx, ly]) => {
-          const rad = ctx.createRadialGradient(w * lx, h * ly, 10, w * lx, h * ly, 150);
-          rad.addColorStop(0, 'rgba(251, 191, 36, 0.28)');
-          rad.addColorStop(1, 'rgba(251, 191, 36, 0)');
-          ctx.fillStyle = rad;
-          ctx.beginPath();
-          ctx.arc(w * lx, h * ly, 150, 0, Math.PI * 2);
-          ctx.fill();
-        });
-
-      } else if (bgStyle === 'inscription_hall') {
-        const grad = ctx.createLinearGradient(0, 0, 0, h);
-        grad.addColorStop(0, '#312e81');
-        grad.addColorStop(0.5, '#1e1b4b');
-        grad.addColorStop(1, '#0f172a');
-        ctx.fillStyle = grad;
-        ctx.fillRect(0, 0, w, h);
-
-        // Golden Carpet Path
-        ctx.strokeStyle = '#b45309';
-        ctx.lineWidth = 84;
-        ctx.beginPath();
-        ctx.moveTo(90, h * 0.72);
-        ctx.lineTo(w * 0.84, h * 0.34);
-        ctx.stroke();
-
-        ctx.strokeStyle = '#fbbf24';
-        ctx.lineWidth = 4;
-        ctx.stroke();
-
-      } else if (bgStyle === 'cliff_crossroads') {
-        const grad = ctx.createLinearGradient(0, 0, 0, h);
-        grad.addColorStop(0, '#0369a1');
-        grad.addColorStop(0.45, '#075985');
-        grad.addColorStop(1, '#0c4a6e');
-        ctx.fillStyle = grad;
-        ctx.fillRect(0, 0, w, h);
-
-        // Crossroads Ridge Path
-        ctx.strokeStyle = '#d6d3d1';
-        ctx.lineWidth = 76;
-        ctx.lineCap = 'round';
-        ctx.beginPath();
-        ctx.moveTo(80, h * 0.7);
-        ctx.lineTo(w * 0.5, h * 0.52);
-        ctx.lineTo(w * 0.85, h * 0.34);
-        ctx.moveTo(w * 0.5, h * 0.52);
-        ctx.lineTo(w * 0.65, h * 0.82);
-        ctx.stroke();
-
-      } else if (bgStyle === 'waystation_camp') {
-        const grad = ctx.createLinearGradient(0, 0, 0, h);
-        grad.addColorStop(0, '#7c2d12');
-        grad.addColorStop(0.5, '#431407');
-        grad.addColorStop(1, '#1c1917');
-        ctx.fillStyle = grad;
-        ctx.fillRect(0, 0, w, h);
-
-        // Campfire Glow
-        const fireRad = ctx.createRadialGradient(w * 0.52, h * 0.48, 8, w * 0.52, h * 0.48, 180);
-        fireRad.addColorStop(0, 'rgba(249, 115, 22, 0.45)');
-        fireRad.addColorStop(1, 'rgba(249, 115, 22, 0)');
-        ctx.fillStyle = fireRad;
-        ctx.beginPath();
-        ctx.arc(w * 0.52, h * 0.48, 180, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Trail
-        ctx.strokeStyle = '#a8a29e';
-        ctx.lineWidth = 70;
-        ctx.beginPath();
-        ctx.moveTo(80, h * 0.7);
-        ctx.lineTo(w * 0.84, h * 0.34);
-        ctx.stroke();
-
-      } else {
-        // ambush_gorge
-        const grad = ctx.createLinearGradient(0, 0, 0, h);
-        grad.addColorStop(0, '#450a0a');
-        grad.addColorStop(0.5, '#7f1d1d');
-        grad.addColorStop(1, '#1c1917');
-        ctx.fillStyle = grad;
-        ctx.fillRect(0, 0, w, h);
-
-        // Narrow Gorge Pass
-        ctx.strokeStyle = '#e7e5e4';
-        ctx.lineWidth = 86;
-        ctx.lineCap = 'round';
-        ctx.beginPath();
-        ctx.moveTo(90, h * 0.72);
-        ctx.lineTo(w * 0.84, h * 0.34);
-        ctx.stroke();
-      }
-
-      // Subtle atmospheric floating particles
-      ctx.fillStyle = 'rgba(254, 243, 199, 0.32)';
-      for (let i = 0; i < 18; i++) {
-        const px = ((i * 193 + time * 18) % w);
-        const py = ((i * 97 + Math.sin(time + i) * 20 + h) % h);
-        ctx.beginPath();
-        ctx.arc(px, py, 2.2, 0, Math.PI * 2);
-        ctx.fill();
-      }
-
-      ctx.restore();
-    }
-
-    function drawPineTree(ctx, x, y, s) {
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.scale(s, s);
-      ctx.fillStyle = 'rgba(0,0,0,0.25)';
-      ctx.beginPath();
-      ctx.ellipse(0, 26, 22, 7, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = '#451a03';
-      ctx.fillRect(-5, 8, 10, 18);
-      ['#14532d', '#166534', '#15803d'].forEach((col, i) => {
-        ctx.fillStyle = col;
-        ctx.beginPath();
-        ctx.moveTo(0, -36 + i * 12);
-        ctx.lineTo(24 - i * 3, 10 + i * 4);
-        ctx.lineTo(-24 + i * 3, 10 + i * 4);
-        ctx.closePath();
-        ctx.fill();
-      });
-      ctx.restore();
-    }
-
-    function drawRockCluster(ctx, x, y, darkCol, lightCol) {
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.fillStyle = darkCol;
-      ctx.beginPath();
-      ctx.ellipse(-12, 6, 24, 15, 0, 0, Math.PI * 2);
-      ctx.ellipse(14, 8, 18, 12, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = lightCol;
-      ctx.beginPath();
-      ctx.ellipse(0, -2, 20, 14, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-    }
-
-    // ==================== 6. INITIALIZE HOME SCREEN & PORTRAITS ====================
-    function renderHomePortraitsAndBg() {
-      // Draw lush backdrop on homeBgCanvas
-      const bgCanvas = document.getElementById('homeBgCanvas');
-      bgCanvas.width = window.innerWidth;
-      bgCanvas.height = window.innerHeight;
-      const bctx = bgCanvas.getContext('2d');
-      drawMapBackground(bctx, bgCanvas.width, bgCanvas.height, 'pine_forest', 1.2);
-      // Dark vignette overlay for crisp text legibility
-      const vig = bctx.createRadialGradient(
-        bgCanvas.width / 2, bgCanvas.height / 2, bgCanvas.width * 0.15,
-        bgCanvas.width / 2, bgCanvas.height / 2, bgCanvas.width * 0.75
-      );
-      vig.addColorStop(0, 'rgba(15, 23, 42, 0.35)');
-      vig.addColorStop(1, 'rgba(2, 6, 23, 0.82)');
-      bctx.fillStyle = vig;
-      bctx.fillRect(0, 0, bgCanvas.width, bgCanvas.height);
-
-      // Build 3 Mission Cards
-      const grid = document.getElementById('missionCardsGrid');
-      grid.innerHTML = '';
-
-      MISSIONS.forEach((m, idx) => {
-        const card = document.createElement('div');
-        card.className =
-          'flex flex-col justify-between bg-slate-950/90 hover:bg-slate-900/95 border-2 border-amber-400/50 hover:border-amber-300 rounded-2xl p-4 shadow-2xl transition-all duration-200 hover:-translate-y-1 backdrop-blur-md';
-
-        card.innerHTML = `
-          <div>
-            <div class="relative w-full h-36 rounded-xl overflow-hidden border border-amber-500/40 mb-3 bg-slate-900">
-              <canvas id="missionCardCanvas_${m.id}" width="360" height="160" class="w-full h-full block"></canvas>
-              <span class="absolute top-2 left-2 px-2.5 py-0.5 rounded-lg bg-slate-950/85 border border-amber-400/40 text-[11px] font-bold text-amber-300">
-                MISI ${m.number} • 3 PETA
-              </span>
-            </div>
-            <h2 class="text-base md:text-lg font-extrabold text-amber-200 leading-snug">
-              MISI ${m.number}: ${m.heroName} — ${m.title}
-            </h2>
-            <p class="text-xs md:text-sm text-slate-300 mt-1.5 leading-relaxed">
-              ${m.summary}
-            </p>
-            <p class="text-[11px] italic text-amber-300/80 mt-2">
-              "${m.stakeQuestion}"
-            </p>
-          </div>
-          <button data-mission-idx="${idx}" class="btn-start-mission mt-4 w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-extrabold text-sm tracking-wider shadow-lg cursor-pointer transition active:scale-95">
-            MULAI MISI
-          </button>
-        `;
-        grid.appendChild(card);
-
-        // Render mini illustrated scene inside card canvas
-        const c = document.getElementById(`missionCardCanvas_${m.id}`);
-        const ctx = c.getContext('2d');
-        drawMapBackground(ctx, c.width, c.height, m.maps[0].bgStyle, 0.8);
-        drawExpressiveCharacter(ctx, {
-          x: 115,
-          y: 112,
-          scale: 1.25,
-          facing: 1,
-          type: m.id,
-          anim: 'idle',
-          time: 0.5
-        });
-        drawExpressiveCharacter(ctx, {
-          x: 265,
-          y: 108,
-          scale: 1.05,
-          facing: -1,
-          type: getBossVisualType(m.maps[0].bgStyle),
-          anim: 'idle',
-          time: 0.5
-        });
-      });
-
-      document.querySelectorAll('.btn-start-mission').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          SoundFX.click();
-          const mIdx = parseInt(btn.getAttribute('data-mission-idx'), 10);
-          startMission(mIdx);
-        });
-      });
-    }
-
-    // ==================== 7. MISSION, MAP & EXPLORATION FLOW ====================
-    function startMission(missionIdx) {
-      state.missionIndex = missionIdx;
-      state.mapIndex = 0;
-      state.heroHp = 100;
-      state.heroMaxHp = 100;
-      openMapNarrative();
-    }
-
-    function openMapNarrative() {
-      const mission = MISSIONS[state.missionIndex];
-      const mapData = mission.maps[state.mapIndex];
-
-      state.screen = 'narrative';
-      document.getElementById('homeScreen').classList.add('hidden');
-      document.getElementById('overworldHud').classList.add('hidden');
-      document.getElementById('duelHud').classList.add('hidden');
-      document.getElementById('transitionModal').classList.add('hidden');
-      document.getElementById('transitionModal').classList.remove('flex');
-      document.getElementById('defeatModal').classList.add('hidden');
-      document.getElementById('defeatModal').classList.remove('flex');
-
-      document.getElementById('narrativeMissionBadge').textContent =
-        `MISI ${mission.number}: ${mission.heroName} • PETA ${state.mapIndex + 1} DARI 3`;
-      document.getElementById('narrativeThemeTag').textContent = `Tema: ${mapData.themeLabel}`;
-      document.getElementById('narrativeTitle').textContent = mapData.name;
-      document.getElementById('narrativeBody').textContent = mapData.narrative;
-
-      const modal = document.getElementById('narrativeModal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-    }
-
-    function enterExploreMap() {
-      const mission = MISSIONS[state.missionIndex];
-      const mapData = mission.maps[state.mapIndex];
-
-      document.getElementById('narrativeModal').classList.add('hidden');
-      document.getElementById('narrativeModal').classList.remove('flex');
-
-      state.screen = 'explore';
-      const hud = document.getElementById('overworldHud');
-      hud.classList.remove('hidden');
-      hud.classList.add('flex');
-
-      // Reset player position
-      const w = window.innerWidth;
-      const h = window.innerHeight;
-      state.player.x = Math.max(110, w * 0.14);
-      state.player.y = Math.min(h - 140, h * 0.68);
-      state.player.facing = 1;
-
-      // Place Boss on upper-right arena spot
-      state.bossEntity.x = w * 0.83;
-      state.bossEntity.y = h * 0.34;
-
-      // Distribute 8 vocabulary scrolls across the map cleanly
-      const anchorCoords = [
-        [0.24, 0.44], [0.34, 0.72], [0.45, 0.33], [0.52, 0.63],
-        [0.64, 0.47], [0.71, 0.72], [0.76, 0.54], [0.60, 0.28]
-      ];
-      state.scrolls = mapData.words.map((word, i) => {
-        const [ax, ay] = anchorCoords[i];
-        return {
-          word,
-          x: w * ax,
-          y: h * ay,
-          collected: false,
-          bobOffset: i * 0.8
-        };
-      });
-
-      // Render HUD Portrait & Info
-      const pCanvas = document.getElementById('hudPortraitCanvas');
-      const pCtx = pCanvas.getContext('2d');
-      pCtx.clearRect(0, 0, 56, 56);
-      drawExpressiveCharacter(pCtx, {
-        x: 28,
-        y: 52,
-        scale: 1.05,
-        facing: 1,
-        type: mission.id,
-        isPortrait: true
-      });
-
-      updateExploreHud();
-    }
-
-    function updateExploreHud() {
-      const mission = MISSIONS[state.missionIndex];
-      const mapData = mission.maps[state.mapIndex];
-      const collectedCount = state.scrolls.filter((s) => s.collected).length;
-
-      document.getElementById('hudHeroName').textContent = mission.heroName;
-      document.getElementById('hudHpText').textContent = `HP: ${state.heroHp}/${state.heroMaxHp}`;
-      document.getElementById('hudHpBar').style.width = `${Math.max(0, (state.heroHp / state.heroMaxHp) * 100)}%`;
-      document.getElementById('hudMapName').textContent = `PETA ${state.mapIndex + 1}: ${mapData.name.toUpperCase()}`;
-      document.getElementById('hudScrollCount').textContent = `${collectedCount} / 8`;
-
-      const objEl = document.getElementById('hudObjectiveText');
-      if (collectedCount < 8) {
-        objEl.textContent = `Kumpulkan ${8 - collectedCount} mufradat lagi dengan [SPASI] untuk membuka duel melawan ${mapData.bossName}.`;
-        objEl.classList.remove('text-amber-300', 'font-bold');
-      } else {
-        objEl.textContent = `Semua 8 mufradat terkumpul! Dekati ${mapData.bossName} di ujung jalur dan tekan [SPASI]!`;
-        objEl.classList.add('text-amber-300', 'font-bold');
-      }
-
-      // Render 8 bottom-left slots
-      const slotsBar = document.getElementById('collectedSlotsBar');
-      slotsBar.innerHTML = '';
-      state.scrolls.forEach((sc, idx) => {
-        const slot = document.createElement('div');
-        if (sc.collected) {
-          slot.className =
-            'px-2.5 py-1 rounded-xl bg-amber-500/20 border border-amber-400/60 text-center min-w-[66px]';
-          slot.innerHTML = `
-            <div class="font-arabic text-base font-bold text-white leading-tight">${sc.word.ar}</div>
-            <div class="text-[10px] font-semibold text-emerald-300 truncate max-w-[74px]">${sc.word.idn}</div>
-          `;
-        } else {
-          slot.className =
-            'px-2.5 py-1.5 rounded-xl bg-slate-900/90 border border-slate-700 text-center min-w-[54px] text-slate-500 text-xs font-bold';
-          slot.textContent = `#${idx + 1}`;
-        }
-        slotsBar.appendChild(slot);
-      });
-    }
-
-    let toastTimer = null;
-    function showScrollToast(word) {
-      const toast = document.getElementById('scrollToast');
-      document.getElementById('toastArabic').textContent = word.ar;
-      document.getElementById('toastTranslit').textContent = `(${word.tr})`;
-      document.getElementById('toastMeaning').textContent = word.idn;
-      toast.classList.remove('hidden');
-      if (toastTimer) clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        toast.classList.add('hidden');
-      }, 2200);
-    }
-
-    function handleExploreSpaceAction() {
-      if (state.screen !== 'explore') return;
-      const px = state.player.x;
-      const py = state.player.y;
-
-      // 1. Check nearby uncollected scroll
-      let nearest = null;
-      let minDist = 78;
-      state.scrolls.forEach((sc) => {
-        if (!sc.collected) {
-          const d = Math.hypot(px - sc.x, py - sc.y);
-          if (d < minDist) {
-            minDist = d;
-            nearest = sc;
-          }
-        }
-      });
-
-      if (nearest) {
-        nearest.collected = true;
-        SoundFX.collect();
-        saveMastery(nearest.word.id);
-        showScrollToast(nearest.word);
-        updateExploreHud();
-        return;
-      }
-
-      // 2. Check Boss encounter if all 8 collected
-      const allCollected = state.scrolls.every((s) => s.collected);
-      const distBoss = Math.hypot(px - state.bossEntity.x, py - state.bossEntity.y);
-      if (allCollected && distBoss < 110) {
-        startBossDuel();
-      }
-    }
-
-    // ==================== 8. BOSS DUEL ENGINE (3.0s PREP + 6.0s TIMER) ====================
-    function startBossDuel() {
-      const mission = MISSIONS[state.missionIndex];
-      const mapData = mission.maps[state.mapIndex];
-
-      state.screen = 'duel';
-      state.bossMaxHp = mapData.bossMaxHp;
-      state.bossHp = mapData.bossMaxHp;
-      state.heroHp = state.heroMaxHp;
-
-      document.getElementById('overworldHud').classList.add('hidden');
-      document.getElementById('overworldHud').classList.remove('flex');
-      document.getElementById('defeatModal').classList.add('hidden');
-      document.getElementById('defeatModal').classList.remove('flex');
-
-      const duelHud = document.getElementById('duelHud');
-      duelHud.classList.remove('hidden');
-      duelHud.classList.add('flex');
-
-      // Render Duel Portraits
-      const hCtx = document.getElementById('duelHeroPortrait').getContext('2d');
-      hCtx.clearRect(0, 0, 52, 52);
-      drawExpressiveCharacter(hCtx, { x: 26, y: 48, scale: 0.98, facing: 1, type: mission.id, isPortrait: true });
-
-      const bCtx = document.getElementById('duelBossPortrait').getContext('2d');
-      bCtx.clearRect(0, 0, 52, 52);
-      drawExpressiveCharacter(bCtx, {
-        x: 26,
-        y: 50,
-        scale: 0.72,
-        facing: -1,
-        type: getBossVisualType(mapData.bgStyle),
-        isPortrait: true
-      });
-
-      document.getElementById('duelHeroName').textContent = mission.heroName;
-      document.getElementById('duelBossName').textContent = mapData.bossName;
-      document.getElementById('duelBossTitle').textContent = mapData.bossTitle;
-
-      // Reset weighted pool for current map
-      state.duel.correctCounts = {};
-      state.duel.lastWordId = null;
-      state.duel.heroAnim = 'idle';
-      state.duel.bossAnim = 'idle';
-      state.duel.slashEffect = null;
-      state.duel.floatingText = null;
-
-      updateDuelHpBars();
-      beginDuelPrepPhase('attack');
-    }
-
-    function updateDuelHpBars() {
-      document.getElementById('duelHeroHpText').textContent = `${Math.max(0, state.heroHp)} / ${state.heroMaxHp} HP`;
-      document.getElementById('duelHeroHpBar').style.width = `${Math.max(0, (state.heroHp / state.heroMaxHp) * 100)}%`;
-
-      document.getElementById('duelBossHpText').textContent = `${Math.max(0, state.bossHp)} / ${state.bossMaxHp} HP`;
-      document.getElementById('duelBossHpBar').style.width = `${Math.max(0, (state.bossHp / state.bossMaxHp) * 100)}%`;
-    }
-
-    // 3.0s Unnumbered Preparation Phase (No 3-2-1 numbers displayed)
-    function beginDuelPrepPhase(turnType) {
-      const d = state.duel;
-      d.subState = 'prep';
-      d.turnType = turnType;
-      d.prepElapsed = 0;
-
-      document.getElementById('duelQuestionPanel').classList.add('hidden');
-      document.getElementById('duelStatusBanner').classList.add('hidden');
-      document.getElementById('duelTimerBox').classList.remove('hidden');
-
-      const banner = document.getElementById('duelPrepBanner');
-      const tag = document.getElementById('duelPrepTag');
-      const msg = document.getElementById('duelPrepMessage');
-      const phaseBadge = document.getElementById('duelPhaseBadge');
-
-      banner.classList.remove('hidden');
-      document.getElementById('duelTimerText').textContent = 'SIAP';
-      document.getElementById('duelTimerSub').textContent = 'PERSIAPAN FASE';
-
-      if (turnType === 'attack') {
-        tag.textContent = 'GILIRAN MENYERANG';
-        tag.className = 'inline-block px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-widest bg-amber-500/20 text-amber-300 border border-amber-400/40 mb-2';
-        msg.textContent = 'Kumpulkan fokusmu... hantam balik dengan mufradat!';
-        phaseBadge.textContent = 'FASE MENYERANG';
-        phaseBadge.className = 'mt-1 inline-block px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-400/40';
-      } else {
-        tag.textContent = 'GILIRAN BERTAHAN';
-        tag.className = 'inline-block px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-widest bg-rose-500/20 text-rose-300 border border-rose-400/40 mb-2';
-        msg.textContent = 'Waspada! Bayangan lawan bergerak mendekat—bersiaplah menghindar!';
-        phaseBadge.textContent = 'FASE BERTAHAN';
-        phaseBadge.className = 'mt-1 inline-block px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-rose-500/20 text-rose-300 border border-rose-400/40';
-      }
-    }
-
-    // Weighted random question selection strictly from current map's 8 words
-    function pickWeightedMapWord(mapWords) {
-      const weights = mapWords.map((w) => {
-        const correctTimes = state.duel.correctCounts[w.id] || 0;
-        let weight = 1 / Math.pow(2.5, correctTimes);
-        if (w.id === state.duel.lastWordId && mapWords.length > 1) {
-          weight *= 0.15;
-        }
-        return weight;
-      });
-      const totalWeight = weights.reduce((acc, v) => acc + v, 0);
-      let r = Math.random() * totalWeight;
-      for (let i = 0; i < mapWords.length; i++) {
-        r -= weights[i];
-        if (r <= 0) return mapWords[i];
-      }
-      return mapWords[mapWords.length - 1];
-    }
-
-    function beginDuelQuestionPhase() {
-      const mission = MISSIONS[state.missionIndex];
-      const mapWords = mission.maps[state.mapIndex].words;
-      const d = state.duel;
-
-      d.subState = 'question';
-      d.questionElapsed = 0;
-      d.selectedOption = -1;
-
-      const targetWord = pickWeightedMapWord(mapWords);
-      d.currentWord = targetWord;
-      d.lastWordId = targetWord.id;
-
-      // Pick 3 distractors strictly from the same 8-word map pool
-      const distractors = mapWords
-        .filter((w) => w.id !== targetWord.id)
-        .sort(() => Math.random() - 0.5)
-        .slice(0, 3);
-
-      const combined = [targetWord, ...distractors].sort(() => Math.random() - 0.5);
-      d.options = combined;
-      d.correctIndex = combined.findIndex((w) => w.id === targetWord.id);
-
-      // Update UI
-      document.getElementById('duelPrepBanner').classList.add('hidden');
-      document.getElementById('duelStatusBanner').classList.add('hidden');
-      document.getElementById('duelTimerBox').classList.remove('hidden');
-      document.getElementById('duelQuestionPanel').classList.remove('hidden');
-
-      document.getElementById('duelArabicWord').textContent = targetWord.ar;
-      document.getElementById('duelTranslitWord').textContent = `(${targetWord.tr})`;
-
-      const btns = document.querySelectorAll('.duel-opt-btn');
-      btns.forEach((btn, idx) => {
-        btn.disabled = false;
-        btn.className =
-          'duel-opt-btn flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-slate-900/95 hover:bg-slate-800 border-2 border-slate-600 hover:border-amber-400 text-left transition cursor-pointer shadow-lg';
-        btn.querySelector('.opt-text').textContent = combined[idx].idn;
-      });
-
-      const legend = document.getElementById('duelRuleLegend');
-      if (d.turnType === 'attack') {
-        legend.textContent =
-          'Serang: 0.0–2.0s = Lightning Strike (-35 HP) • 2.1–4.0s = Solid Hit (-20 HP) • 4.1–6.0s = Light Strike (-10 HP)';
-      } else {
-        legend.textContent =
-          'Bertahan: 0.0–1.0s = Counter (-5 HP) • 1.1–2.0s = Dodge (0 HP) • 2.1–3.5s = -10 HP • 3.6–6.0s = -20 HP';
-      }
-    }
-
-    function submitDuelAnswer(optIndex) {
-      const d = state.duel;
-      if (d.subState !== 'question') return;
-
-      d.subState = 'feedback';
-      d.feedbackElapsed = 0;
-      d.selectedOption = optIndex;
-
-      const isTimeout = optIndex === -1;
-      const isCorrect = !isTimeout && optIndex === d.correctIndex;
-      const elapsed = Math.min(6.0, d.questionElapsed);
-
-      // Highlight button states
-      const btns = document.querySelectorAll('.duel-opt-btn');
-      btns.forEach((btn, idx) => {
-        btn.disabled = true;
-        if (idx === d.correctIndex) {
-          btn.className =
-            'duel-opt-btn flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-emerald-950/95 border-2 border-emerald-400 text-left shadow-lg';
-        } else if (idx === optIndex && !isCorrect) {
-          btn.className =
-            'duel-opt-btn flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-rose-950/95 border-2 border-rose-500 text-left shadow-lg';
-        }
-      });
-
-      let title = '';
-      let detail = '';
-      let bannerBorder = 'border-amber-400';
-
-      if (isCorrect) {
-        d.correctCounts[d.currentWord.id] = (d.correctCounts[d.currentWord.id] || 0) + 1;
-        saveMastery(d.currentWord.id);
-      }
-
-      if (d.turnType === 'attack') {
-        if (isCorrect) {
-          let dmg = 10;
-          let tier = 'LIGHT STRIKE!';
-          if (elapsed <= 2.0) {
-            dmg = 35;
-            tier = 'LIGHTNING STRIKE!';
-            bannerBorder = 'border-sky-400';
-            SoundFX.lightningStrike();
-            d.slashEffect = { color: '#38bdf8', power: 1.45, timer: 0.6 };
-          } else if (elapsed <= 4.0) {
-            dmg = 20;
-            tier = 'SOLID HIT!';
-            bannerBorder = 'border-amber-400';
-            SoundFX.solidHit();
-            d.slashEffect = { color: '#fbbf24', power: 1.05, timer: 0.5 };
-          } else {
-            dmg = 10;
-            tier = 'LIGHT STRIKE!';
-            bannerBorder = 'border-emerald-400';
-            SoundFX.lightHit();
-            d.slashEffect = { color: '#34d399', power: 0.8, timer: 0.4 };
-          }
-          state.bossHp = Math.max(0, state.bossHp - dmg);
-          d.heroAnim = 'attack';
-          d.bossAnim = 'hurt';
-          d.animTimer = 0;
-          d.screenShake = dmg >= 35 ? 12 : 6;
-          title = `${tier} Jawab cepat ${elapsed.toFixed(1)}s`;
-          detail = `Serangan masuk ke lawan! "${d.currentWord.ar}" = "${d.currentWord.idn}".`;
-          // Clean damage number ONLY above Boss's head
-          d.floatingText = { text: `-${dmg}`, color: '#fbbf24', side: 'boss', timer: 1.25 };
-        } else {
-          SoundFX.hurt();
-          d.heroAnim = 'attack';
-          d.bossAnim = 'dodge';
-          d.animTimer = 0;
-          bannerBorder = 'border-slate-500';
-          title = isTimeout ? 'WAKTU HABIS! Serangan Meleset' : 'SERANGAN MELESET! Jawaban Salah';
-          detail = `Arti benar "${d.currentWord.ar}" (${d.currentWord.tr}) adalah "${d.currentWord.idn}".`;
-          d.floatingText = { text: '0', color: '#94a3b8', side: 'boss', timer: 1.25 };
-        }
-      } else {
-        // DEFENSE PHASE
-        if (isCorrect) {
-          if (elapsed <= 1.0) {
-            SoundFX.dodgeCounter();
-            state.bossHp = Math.max(0, state.bossHp - 5);
-            d.heroAnim = 'counter';
-            d.bossAnim = 'hurt';
-            d.animTimer = 0;
-            d.screenShake = 6;
-            bannerBorder = 'border-sky-400';
-            title = `COUNTER-ATTACK! Tangkisan kilat ${elapsed.toFixed(1)}s`;
-            detail = 'Serangan lawan ditangkis balik dengan refleks kilat!';
-            d.floatingText = { text: '-5', color: '#38bdf8', side: 'boss', timer: 1.25 };
-          } else if (elapsed <= 2.0) {
-            SoundFX.dodgeCounter();
-            d.heroAnim = 'dodge';
-            d.bossAnim = 'attack';
-            d.animTimer = 0;
-            bannerBorder = 'border-emerald-400';
-            title = `MENGHINDAR BERSIH! Refleks cepat ${elapsed.toFixed(1)}s`;
-            detail = 'Kamu berhasil menghindari serangan lawan tanpa tergores!';
-            d.floatingText = { text: '0', color: '#34d399', side: 'hero', timer: 1.25 };
-          } else if (elapsed <= 3.5) {
-            SoundFX.hurt();
-            state.heroHp = Math.max(0, state.heroHp - 10);
-            d.heroAnim = 'hurt';
-            d.bossAnim = 'attack';
-            d.animTimer = 0;
-            d.screenShake = 6;
-            bannerBorder = 'border-amber-400';
-            title = `KESEREMPET! Terlambat menghindar (${elapsed.toFixed(1)}s)`;
-            detail = 'Pertahanan agak terlambat, serangan lawan masih menyerempet.';
-            d.floatingText = { text: '-10', color: '#fbbf24', side: 'hero', timer: 1.25 };
-          } else {
-            SoundFX.hurt();
-            state.heroHp = Math.max(0, state.heroHp - 20);
-            d.heroAnim = 'hurt';
-            d.bossAnim = 'attack';
-            d.animTimer = 0;
-            d.screenShake = 9;
-            bannerBorder = 'border-orange-500';
-            title = `TERTANGKIS TERLAMBAT! (${elapsed.toFixed(1)}s)`;
-            detail = 'Hampir kehabisan waktu, benturan serangan terasa berat.';
-            d.floatingText = { text: '-20', color: '#f97316', side: 'hero', timer: 1.25 };
-          }
-        } else {
-          SoundFX.hurt();
-          state.heroHp = Math.max(0, state.heroHp - 30);
-          d.heroAnim = 'hurt';
-          d.bossAnim = 'attack';
-          d.animTimer = 0;
-          d.screenShake = 14;
-          bannerBorder = 'border-rose-500';
-          title = isTimeout ? 'TERKENA TELAK! Waktu Habis' : 'TERKENA TELAK! Jawaban Salah';
-          detail = `Arti benar "${d.currentWord.ar}" (${d.currentWord.tr}) adalah "${d.currentWord.idn}".`;
-          d.floatingText = { text: '-30', color: '#f43f5e', side: 'hero', timer: 1.25 };
-        }
-      }
-
-      updateDuelHpBars();
-
-      // Hide circular timer and show status/reason banner in the exact top-center slot
-      document.getElementById('duelTimerBox').classList.add('hidden');
-      const statusBanner = document.getElementById('duelStatusBanner');
-      statusBanner.className = `max-w-md w-full bg-slate-950/95 border-2 ${bannerBorder} rounded-2xl px-4 py-2.5 text-center shadow-[0_0_25px_rgba(0,0,0,0.85)] backdrop-blur-md`;
-      document.getElementById('duelStatusTitle').textContent = title;
-      document.getElementById('duelStatusDetail').textContent = detail;
-      statusBanner.classList.remove('hidden');
-    }
-      });
-
-      let title = '';
-      let detail = '';
-
-      if (isCorrect) {
-        d.correctCounts[d.currentWord.id] = (d.correctCounts[d.currentWord.id] || 0) + 1;
-        saveMastery(d.currentWord.id);
-      }
-
-      if (d.turnType === 'attack') {
-        if (isCorrect) {
-          let dmg = 10;
-          let tier = 'LIGHT STRIKE!';
-          if (elapsed <= 2.0) {
-            dmg = 35;
-            tier = 'LIGHTNING STRIKE!';
-            SoundFX.lightningStrike();
-            d.slashEffect = { color: '#38bdf8', power: 1.4, timer: 0.55 };
-          } else if (elapsed <= 4.0) {
-            dmg = 20;
-            tier = 'SOLID HIT!';
-            SoundFX.solidHit();
-            d.slashEffect = { color: '#fbbf24', power: 1.0, timer: 0.45 };
-          } else {
-            dmg = 10;
-            tier = 'LIGHT STRIKE!';
-            SoundFX.lightHit();
-            d.slashEffect = { color: '#34d399', power: 0.75, timer: 0.35 };
-          }
-          state.bossHp = Math.max(0, state.bossHp - dmg);
-          d.heroAnim = 'attack';
-          d.bossAnim = 'hurt';
-          d.animTimer = 0;
-          d.screenShake = dmg >= 35 ? 12 : 6;
-          title = `${tier} -${dmg} HP ke Lawan`;
-          detail = `Tepat dalam ${elapsed.toFixed(1)}s! "${d.currentWord.ar}" artinya "${d.currentWord.idn}".`;
-          d.floatingText = { text: `-${dmg} HP`, color: '#fbbf24', side: 'boss', timer: 1.1 };
-        } else {
-          SoundFX.hurt();
-          d.heroAnim = 'attack';
-          d.bossAnim = 'dodge';
-          d.animTimer = 0;
-          title = isTimeout ? 'WAKTU HABIS! Serangan Meleset (0 HP)' : 'JAWABAN SALAH! Serangan Meleset (0 HP)';
-          detail = `Arti "${d.currentWord.ar}" (${d.currentWord.tr}) adalah "${d.currentWord.idn}".`;
-          d.floatingText = { text: 'MELESET!', color: '#94a3b8', side: 'boss', timer: 1.1 };
-        }
-      } else {
-        // DEFENSE PHASE
-        if (isCorrect) {
-          if (elapsed <= 1.0) {
-            // 0.0 - 1.0s: 0 HP to hero + -5 HP counter to boss
-            SoundFX.dodgeCounter();
-            state.bossHp = Math.max(0, state.bossHp - 5);
-            d.heroAnim = 'counter';
-            d.bossAnim = 'hurt';
-            d.animTimer = 0;
-            d.screenShake = 6;
-            title = 'PERFECT COUNTER! 0 HP + Balasan -5 HP';
-            detail = `Refleks kilat (${elapsed.toFixed(1)}s)! Serangan lawan ditangkis balik.`;
-            d.floatingText = { text: 'COUNTER -5 HP!', color: '#38bdf8', side: 'boss', timer: 1.1 };
-          } else if (elapsed <= 2.0) {
-            // 1.1 - 2.0s: Clean dodge (0 HP)
-            SoundFX.dodgeCounter();
-            d.heroAnim = 'dodge';
-            d.bossAnim = 'attack';
-            d.animTimer = 0;
-            title = 'CLEAN DODGE! 0 HP';
-            detail = `Menghindar bersih dalam ${elapsed.toFixed(1)} detik!`;
-            d.floatingText = { text: 'DODGE!', color: '#34d399', side: 'hero', timer: 1.1 };
-          } else if (elapsed <= 3.5) {
-            // 2.1 - 3.5s: -10 HP to hero
-            SoundFX.hurt();
-            state.heroHp = Math.max(0, state.heroHp - 10);
-            d.heroAnim = 'hurt';
-            d.bossAnim = 'attack';
-            d.animTimer = 0;
-            d.screenShake = 6;
-            title = 'TERTANGKIS SEBAGIAN! -10 HP';
-            detail = `Menjawab di ${elapsed.toFixed(1)}s — serangan lawan masih menyerempet.`;
-            d.floatingText = { text: '-10 HP', color: '#fbbf24', side: 'hero', timer: 1.1 };
-          } else {
-            // 3.6 - 6.0s: -20 HP to hero
-            SoundFX.hurt();
-            state.heroHp = Math.max(0, state.heroHp - 20);
-            d.heroAnim = 'hurt';
-            d.bossAnim = 'attack';
-            d.animTimer = 0;
-            d.screenShake = 9;
-            title = 'TERLAMBAT MENAHAN! -20 HP';
-            detail = `Menjawab di ${elapsed.toFixed(1)}s — pertahanan goyah.`;
-            d.floatingText = { text: '-20 HP', color: '#f97316', side: 'hero', timer: 1.1 };
-          }
-        } else {
-          // Wrong or Timeout: -30 HP Critical Hit from Boss
-          SoundFX.hurt();
-          state.heroHp = Math.max(0, state.heroHp - 30);
-          d.heroAnim = 'hurt';
-          d.bossAnim = 'attack';
-          d.animTimer = 0;
-          d.screenShake = 14;
-          title = isTimeout ? 'WAKTU HABIS! Critical Hit Lawan (-30 HP)' : 'SALAH JAWAB! Critical Hit Lawan (-30 HP)';
-          detail = `Arti "${d.currentWord.ar}" (${d.currentWord.tr}) adalah "${d.currentWord.idn}".`;
-          d.floatingText = { text: 'CRITICAL -30 HP!', color: '#f43f5e', side: 'hero', timer: 1.1 };
-        }
-      }
-
-      updateDuelHpBars();
-
-      const fb = document.getElementById('duelFeedbackBanner');
-      document.getElementById('duelFeedbackTitle').textContent = title;
-      document.getElementById('duelFeedbackDetail').textContent = detail;
-      fb.classList.remove('hidden');
-    }
-
-    function onMapBossDefeated() {
-      SoundFX.victory();
-      const mission = MISSIONS[state.missionIndex];
-      const mapData = mission.maps[state.mapIndex];
-      const isLastMap = state.mapIndex >= mission.maps.length - 1;
-
-      state.screen = 'transition';
-      document.getElementById('duelHud').classList.add('hidden');
-      document.getElementById('duelHud').classList.remove('flex');
-
-      const modal = document.getElementById('transitionModal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-
-      document.getElementById('transitionTitle').textContent = `${mapData.bossName} Dikalahkan!`;
-      const btn = document.getElementById('btnTransitionContinue');
-
-      if (!isLastMap) {
-        const nextMap = mission.maps[state.mapIndex + 1];
-        document.getElementById('transitionDesc').textContent =
-          `Jalur menuju ${nextMap.name} telah terbuka. Bersiap melanjutkan tahap berikutnya!`;
-        document.getElementById('transitionStatusText').textContent = `Memuat ${nextMap.name}... 100%`;
-        btn.textContent = `Lanjutkan ke Peta ${state.mapIndex + 2}: ${nextMap.name} →`;
-      } else {
-        document.getElementById('transitionDesc').textContent =
-          `Selamat! Seluruh wilayah dalam Misi ${mission.number}: ${mission.title} telah berhasil diamankan oleh ${mission.heroName}.`;
-        document.getElementById('transitionStatusText').textContent = 'Misi Utama Selesai • 24/24 Mufradat Dikuasai';
-        btn.textContent = 'Selesaikan Misi & Kembali ke Beranda';
-      }
-
-      // Animate smooth progress bar
-      const bar = document.getElementById('transitionBar');
-      bar.style.width = '15%';
-      setTimeout(() => { bar.style.width = '100%'; }, 80);
-    }
-
-    function onHeroDefeated() {
-      SoundFX.hurt();
-      state.screen = 'defeat';
-      document.getElementById('duelHud').classList.add('hidden');
-      document.getElementById('duelHud').classList.remove('flex');
-      const modal = document.getElementById('defeatModal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-    }
-
-    // ==================== 9. MAIN GAME LOOP (UPDATE & RENDER) ====================
-    const canvas = document.getElementById('gameCanvas');
-    const ctx = canvas.getContext('2d');
-
-    function resizeCanvas() {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-      if (state.screen === 'home') {
-        renderHomePortraitsAndBg();
-      }
-    }
-    window.addEventListener('resize', resizeCanvas);
-
-    let lastTimestamp = performance.now();
-    function gameLoop(now) {
-      const dt = Math.min(0.05, (now - lastTimestamp) / 1000);
-      lastTimestamp = now;
-      state.time += dt;
-
-      update(dt);
-      render();
-
-      requestAnimationFrame(gameLoop);
-    }
-
-    function update(dt) {
-      if (state.screen === 'explore') {
-        const p = state.player;
-        let dx = 0;
-        let dy = 0;
-        if (state.keys['KeyW'] || state.keys['ArrowUp']) dy -= 1;
-        if (state.keys['KeyS'] || state.keys['ArrowDown']) dy += 1;
-        if (state.keys['KeyA'] || state.keys['ArrowLeft']) dx -= 1;
-        if (state.keys['KeyD'] || state.keys['ArrowRight']) dx += 1;
-
-        if (dx !== 0 || dy !== 0) {
-          const len = Math.hypot(dx, dy);
-          dx /= len;
-          dy /= len;
-          p.x += dx * p.speed * dt;
-          p.y += dy * p.speed * dt;
-          if (dx !== 0) p.facing = dx > 0 ? 1 : -1;
-          p.moving = true;
-        } else {
-          p.moving = false;
-        }
-
-        // Keep player within safe screen boundaries
-        const marginX = 56;
-        const topBound = 115;
-        const bottomBound = canvas.height - 95;
-        p.x = Math.max(marginX, Math.min(canvas.width - marginX, p.x));
-        p.y = Math.max(topBound, Math.min(bottomBound, p.y));
-
-      } else if (state.screen === 'duel') {
-        const d = state.duel;
-        d.animTimer += dt * 2.2;
-        if (d.animTimer >= 1) {
-          d.heroAnim = 'idle';
-          d.bossAnim = 'idle';
-        }
-        if (d.screenShake > 0) {
-          d.screenShake = Math.max(0, d.screenShake - dt * 28);
-        }
-        if (d.slashEffect) {
-          d.slashEffect.timer -= dt;
-          if (d.slashEffect.timer <= 0) d.slashEffect = null;
-        }
-        if (d.floatingText) {
-          d.floatingText.timer -= dt;
-          if (d.floatingText.timer <= 0) d.floatingText = null;
-        }
-
-        if (d.subState === 'prep') {
-          d.prepElapsed += dt;
-          const pct = Math.min(100, (d.prepElapsed / d.prepDuration) * 100);
-          document.getElementById('duelPrepProgress').style.width = `${pct}%`;
-          if (d.prepElapsed >= d.prepDuration) {
-            beginDuelQuestionPhase();
-          }
-        } else if (d.subState === 'question') {
-          d.questionElapsed += dt;
-          const remaining = Math.max(0, d.questionDuration - d.questionElapsed);
-          document.getElementById('duelTimerText').textContent = `${remaining.toFixed(1)}s`;
-          document.getElementById('duelTimerSub').textContent =
-            d.turnType === 'attack' ? 'WAKTU SERANG' : 'WAKTU BERTAHAN';
-
-          if (d.questionElapsed >= d.questionDuration) {
-            submitDuelAnswer(-1);
-          }
-        } else if (d.subState === 'feedback') {
-          d.feedbackElapsed += dt;
-          if (d.feedbackElapsed >= d.feedbackDuration) {
-            if (state.bossHp <= 0) {
-              onMapBossDefeated();
-            } else if (state.heroHp <= 0) {
-              onHeroDefeated();
-            } else {
-              const nextTurn = d.turnType === 'attack' ? 'defense' : 'attack';
-              beginDuelPrepPhase(nextTurn);
-            }
-          }
-        }
-      }
-    }
-
-    function render() {
-      const w = canvas.width;
-      const h = canvas.height;
-      ctx.clearRect(0, 0, w, h);
-
-      if (state.screen === 'explore') {
-        const mission = MISSIONS[state.missionIndex];
-        const mapData = mission.maps[state.mapIndex];
-
-        // 1. Render Layered Terrain
-        drawMapBackground(ctx, w, h, mapData.bgStyle, state.time);
-
-        // 2. Render 8 Vocabulary Scrolls
-        const allCollected = state.scrolls.every((s) => s.collected);
-        state.scrolls.forEach((sc) => {
-          if (sc.collected) return;
-          const bob = Math.sin(state.time * 3.2 + sc.bobOffset) * 5;
-          const dist = Math.hypot(state.player.x - sc.x, state.player.y - sc.y);
-          const isNear = dist < 78;
-
-          ctx.save();
-          ctx.translate(sc.x, sc.y + bob);
-
-          // Aura ring
-          const aura = ctx.createRadialGradient(0, 0, 4, 0, 0, isNear ? 42 : 30);
-          aura.addColorStop(0, isNear ? 'rgba(251, 191, 36, 0.7)' : 'rgba(251, 191, 36, 0.35)');
-          aura.addColorStop(1, 'rgba(251, 191, 36, 0)');
-          ctx.fillStyle = aura;
-          ctx.beginPath();
-          ctx.arc(0, 0, isNear ? 42 : 30, 0, Math.PI * 2);
-          ctx.fill();
-
-          // Parchment Scroll Icon
-          ctx.fillStyle = '#fef3c7';
-          ctx.strokeStyle = '#b45309';
-          ctx.lineWidth = 2.5;
-          ctx.beginPath();
-          ctx.roundRect(-14, -18, 28, 36, 5);
-          ctx.fill();
-          ctx.stroke();
-
-          // Scroll Roll Caps
-          ctx.fillStyle = '#d97706';
-          ctx.fillRect(-17, -20, 34, 5);
-          ctx.fillRect(-17, 15, 34, 5);
-
-          // Arabic Word Preview above scroll
-          ctx.font = 'bold 22px Amiri, serif';
-          ctx.textAlign = 'center';
-          ctx.fillStyle = '#ffffff';
-          ctx.strokeStyle = 'rgba(15, 23, 42, 0.9)';
-          ctx.lineWidth = 4;
-          ctx.strokeText(sc.word.ar, 0, -28);
-          ctx.fillText(sc.word.ar, 0, -28);
-
-          // [SPASI] Prompt when player is near
-          if (isNear) {
-            ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
-            ctx.strokeStyle = '#fbbf24';
-            ctx.lineWidth = 1.5;
-            ctx.beginPath();
-            ctx.roundRect(-72, 26, 144, 24, 8);
-            ctx.fill();
-            ctx.stroke();
-
-            ctx.font = 'bold 11px Inter, sans-serif';
-            ctx.fillStyle = '#fde68a';
-            ctx.fillText('[SPASI] Ambil Mufradat', 0, 42);
-          }
-
-          ctx.restore();
-        });
-
-        // 3. Render Map Boss / Guardian
-        const bossType = getBossVisualType(mapData.bgStyle);
-        const distBoss = Math.hypot(state.player.x - state.bossEntity.x, state.player.y - state.bossEntity.y);
-        drawExpressiveCharacter(ctx, {
-          x: state.bossEntity.x,
-          y: state.bossEntity.y,
-          scale: 1.25,
-          facing: -1,
-          type: bossType,
-          anim: 'idle',
-          time: state.time
-        });
-
-        // Boss Name Tag & Interaction Prompt
-        ctx.save();
-        ctx.translate(state.bossEntity.x, state.bossEntity.y - 74);
-        ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
-        ctx.strokeStyle = allCollected ? '#f43f5e' : '#64748b';
-        ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.roundRect(-74, -14, 148, 24, 8);
-        ctx.fill();
-        ctx.stroke();
-        ctx.font = 'bold 11px Inter, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillStyle = allCollected ? '#fda4af' : '#cbd5e1';
-        ctx.fillText(allCollected ? `[SPASI] DUEL: ${mapData.bossName}` : mapData.bossName, 0, 2);
-        ctx.restore();
-
-        // 4. Render Player Hero
-        drawExpressiveCharacter(ctx, {
-          x: state.player.x,
-          y: state.player.y,
-          scale: 1.2,
-          facing: state.player.facing,
-          type: mission.id,
-          anim: state.player.moving ? 'walk' : 'idle',
-          time: state.time
-        });
-
-      } else if (state.screen === 'duel') {
-        const mission = MISSIONS[state.missionIndex];
-        const mapData = mission.maps[state.mapIndex];
-        const d = state.duel;
-
-        ctx.save();
-        if (d.screenShake > 0) {
-          const sx = (Math.random() - 0.5) * d.screenShake;
-          const sy = (Math.random() - 0.5) * d.screenShake;
-          ctx.translate(sx, sy);
-        }
-
-        // Arena Backdrop
-        drawMapBackground(ctx, w, h, mapData.bgStyle, state.time);
-        ctx.fillStyle = 'rgba(2, 6, 23, 0.42)';
-        ctx.fillRect(0, 0, w, h);
-
-        // Arena Floor Platforms (Raised above bottom quiz panel so full characters are 100% visible)
-        const heroX = w * 0.28;
-        const bossX = w * 0.72;
-        const groundY = h * 0.45;
-
-        ctx.fillStyle = 'rgba(15, 23, 42, 0.65)';
-        ctx.beginPath();
-        ctx.ellipse(heroX, groundY + 52, 72, 16, 0, 0, Math.PI * 2);
-        ctx.ellipse(bossX, groundY + 60, 92, 20, 0, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Draw Hero & Boss with Articulated Combat Animations
-        drawExpressiveCharacter(ctx, {
-          x: heroX,
-          y: groundY,
-          scale: 1.55,
-          facing: 1,
-          type: mission.id,
-          anim: d.heroAnim,
-          animProgress: d.animTimer,
-          time: state.time
-        });
-
-        drawExpressiveCharacter(ctx, {
-          x: bossX,
-          y: groundY - 6,
-          scale: 1.65,
-          facing: -1,
-          type: getBossVisualType(mapData.bgStyle),
-          anim: d.bossAnim,
-          animProgress: d.animTimer,
-          time: state.time
-        });
-
-        // Energy Slash / Lightning Effect
-        if (d.slashEffect) {
-          ctx.save();
-          ctx.translate(bossX - 20, groundY - 10);
-          ctx.strokeStyle = d.slashEffect.color;
-          ctx.lineWidth = 6 * d.slashEffect.power;
-          ctx.shadowColor = d.slashEffect.color;
-          ctx.shadowBlur = 18;
-          ctx.beginPath();
-          ctx.moveTo(-45, -45);
-          ctx.lineTo(10, -5);
-          ctx.lineTo(-15, 5);
-          ctx.lineTo(40, 48);
-          ctx.stroke();
-          ctx.restore();
-        }
-
-        // Clean Floating Damage Number ONLY above the target's head
-        if (d.floatingText) {
-          const fx = d.floatingText.side === 'boss' ? bossX : heroX;
-          const fy = groundY - 96 - (1.25 - d.floatingText.timer) * 24;
-          ctx.save();
-          ctx.font = '900 32px "Plus Jakarta Sans", sans-serif';
-          ctx.textAlign = 'center';
-          ctx.strokeStyle = '#020617';
-          ctx.lineWidth = 7;
-          ctx.strokeText(d.floatingText.text, fx, fy);
-          ctx.fillStyle = d.floatingText.color;
-          ctx.fillText(d.floatingText.text, fx, fy);
-          ctx.restore();
-        }
-
-        ctx.restore();
-      }
-    }
-
-    // ==================== 10. KAMUS MUFRADAT & UI CONTROLS ====================
-    function updateKamusBadge() {
-      document.getElementById('kamusCountBadge').textContent = `${state.masteredIds.size}/72`;
-    }
-
-    function renderKamusGrid(filterMission = 'all', searchTerm = '') {
-      const grid = document.getElementById('kamusGrid');
-      grid.innerHTML = '';
-      const q = searchTerm.trim().toLowerCase();
-
-      const filtered = ALL_WORDS.filter((w) => {
-        const matchMission = filterMission === 'all' || w.missionId === filterMission;
-        const matchQuery =
-          !q ||
-          w.idn.toLowerCase().includes(q) ||
-          w.tr.toLowerCase().includes(q) ||
-          w.ar.includes(q) ||
-          w.mapName.toLowerCase().includes(q);
-        return matchMission && matchQuery;
-      });
-
-      if (filtered.length === 0) {
-        grid.innerHTML = `<div class="col-span-full text-center py-8 text-slate-400 text-sm">Tidak ada kosakata yang cocok dengan pencarianmu.</div>`;
-        return;
-      }
-
-      filtered.forEach((w) => {
-        const isMastered = state.masteredIds.has(w.id);
-        const card = document.createElement('div');
-        card.className = `p-3.5 rounded-2xl border ${
-          isMastered ? 'bg-slate-950/95 border-amber-400/50' : 'bg-slate-950/75 border-slate-800'
-        } flex items-center justify-between gap-3`;
-        card.innerHTML = `
-          <div>
-            <div class="flex items-center gap-2">
-              <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-slate-800 text-amber-300">
-                ${w.heroName} • Peta ${w.mapIndex}
-              </span>
-              ${isMastered ? '<span class="text-[10px] font-bold text-emerald-400">✓ Ditemukan</span>' : ''}
-            </div>
-            <div class="text-base font-extrabold text-white mt-1">${w.idn}</div>
-            <div class="text-xs italic text-slate-400">${w.tr} — ${w.mapName}</div>
-          </div>
-          <div class="font-arabic text-3xl font-bold text-amber-200 pl-2">${w.ar}</div>
-        `;
-        grid.appendChild(card);
-      });
-    }
-
-    function returnToHome() {
-      state.screen = 'home';
-      document.getElementById('overworldHud').classList.add('hidden');
-      document.getElementById('overworldHud').classList.remove('flex');
-      document.getElementById('duelHud').classList.add('hidden');
-      document.getElementById('duelHud').classList.remove('flex');
-      document.getElementById('narrativeModal').classList.add('hidden');
-      document.getElementById('narrativeModal').classList.remove('flex');
-      document.getElementById('transitionModal').classList.add('hidden');
-      document.getElementById('transitionModal').classList.remove('flex');
-      document.getElementById('defeatModal').classList.add('hidden');
-      document.getElementById('defeatModal').classList.remove('flex');
-
-      document.getElementById('homeScreen').classList.remove('hidden');
-      renderHomePortraitsAndBg();
-    }
-
-    // Event Listeners
-    document.getElementById('btnNarrativeContinue').addEventListener('click', () => {
-      SoundFX.click();
-      enterExploreMap();
-    });
-
-    document.getElementById('btnTransitionContinue').addEventListener('click', () => {
-      SoundFX.click();
-      const mission = MISSIONS[state.missionIndex];
-      if (state.mapIndex < mission.maps.length - 1) {
-        state.mapIndex += 1;
-        openMapNarrative();
-      } else {
-        returnToHome();
-      }
-    });
-
-    document.getElementById('btnRetryDuel').addEventListener('click', () => {
-      SoundFX.click();
-      startBossDuel();
-    });
-
-    document.getElementById('btnDefeatHome').addEventListener('click', () => {
-      SoundFX.click();
-      returnToHome();
-    });
-
-    // Duel Option Clicks
-    document.querySelectorAll('.duel-opt-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const idx = parseInt(btn.getAttribute('data-opt'), 10);
-        submitDuelAnswer(idx);
-      });
-    });
-
-    // Sound Toggles
-    function toggleSound() {
-      SoundFX.enabled = !SoundFX.enabled;
-      document.getElementById('iconSoundOn').classList.toggle('hidden', !SoundFX.enabled);
-      document.getElementById('iconSoundOff').classList.toggle('hidden', SoundFX.enabled);
-      document.getElementById('btnHudSound').textContent = SoundFX.enabled ? 'SFX: ON' : 'SFX: OFF';
-      if (SoundFX.enabled) SoundFX.click();
-    }
-    document.getElementById('btnToggleSound').addEventListener('click', toggleSound);
-    document.getElementById('btnHudSound').addEventListener('click', toggleSound);
-
-    // Kamus & Guide Modals
-    let currentKamusFilter = 'all';
-    function openKamusModal() {
-      SoundFX.click();
-      renderKamusGrid(currentKamusFilter, document.getElementById('kamusSearchInput').value);
-      const modal = document.getElementById('kamusModal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-    }
-    function closeKamusModal() {
-      const modal = document.getElementById('kamusModal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    }
-
-    document.getElementById('btnOpenKamus').addEventListener('click', openKamusModal);
-    document.getElementById('btnHudKamus').addEventListener('click', openKamusModal);
-    document.getElementById('btnCloseKamus').addEventListener('click', closeKamusModal);
-
-    document.getElementById('kamusSearchInput').addEventListener('input', (e) => {
-      renderKamusGrid(currentKamusFilter, e.target.value);
-    });
-
-    document.querySelectorAll('.kamus-filter-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        SoundFX.click();
-        currentKamusFilter = btn.getAttribute('data-filter');
-        document.querySelectorAll('.kamus-filter-btn').forEach((b) => {
-          b.className = 'kamus-filter-btn px-3 py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer';
-        });
-        btn.className = 'kamus-filter-btn px-3 py-2 rounded-xl text-xs font-bold bg-amber-500 text-slate-950 cursor-pointer';
-        renderKamusGrid(currentKamusFilter, document.getElementById('kamusSearchInput').value);
-      });
-    });
-
-    document.getElementById('btnOpenGuide').addEventListener('click', () => {
-      SoundFX.click();
-      const modal = document.getElementById('guideModal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-    });
-    document.getElementById('btnCloseGuide').addEventListener('click', () => {
-      const modal = document.getElementById('guideModal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    });
-
-    document.getElementById('btnHudMenu').addEventListener('click', () => {
-      SoundFX.click();
-      returnToHome();
-    });
-
-    // Global Keyboard Controls (WASD / Arrows / Space / A-B-C-D / K / ESC)
-    window.addEventListener('keydown', (e) => {
-      state.keys[e.code] = true;
-
-      // Close modals on Escape
-      if (e.code === 'Escape') {
-        const kamusOpen = !document.getElementById('kamusModal').classList.contains('hidden');
-        const guideOpen = !document.getElementById('guideModal').classList.contains('hidden');
-        if (kamusOpen) {
-          closeKamusModal();
-          return;
-        }
-        if (guideOpen) {
-          document.getElementById('guideModal').classList.add('hidden');
-          document.getElementById('guideModal').classList.remove('flex');
-          return;
-        }
-        if (state.screen === 'explore') {
-          returnToHome();
-          return;
-        }
-      }
-
-      if (state.screen === 'explore') {
-        if (e.code === 'Space') {
-          e.preventDefault();
-          handleExploreSpaceAction();
-        } else if (e.code === 'KeyK') {
-          openKamusModal();
-        }
-      } else if (state.screen === 'duel' && state.duel.subState === 'question') {
-        if (e.code === 'KeyA') submitDuelAnswer(0);
-        else if (e.code === 'KeyB') submitDuelAnswer(1);
-        else if (e.code === 'KeyC') submitDuelAnswer(2);
-        else if (e.code === 'KeyD') submitDuelAnswer(3);
-      }
-    });
-
-    window.addEventListener('keyup', (e) => {
-      state.keys[e.code] = false;
-    });
-
-    // Boot Application
-    window.onload = function () {
-      resizeCanvas();
-      updateKamusBadge();
-      renderHomePortraitsAndBg();
-      requestAnimationFrame(gameLoop);
-    };
-  </script>
-</body>
-</html>
+        <button onclick="submitAnswer(1)" data-idx="1" class="duel-opt flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-slate-900/95 hover:bg-slate-800 border-2 border-slate-600 hover:border-amber-400 text-left cursor-pointer transition">
+          <span class="w-6 h-6 rounded bg-amber
