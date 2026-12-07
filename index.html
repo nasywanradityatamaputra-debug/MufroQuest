@@ -294,4 +294,1366 @@
           <span class="opt-label text-sm font-bold text-white truncate">Pohon</span>
         </button>
         <button onclick="submitAnswer(1)" data-idx="1" class="duel-opt flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-slate-900/95 hover:bg-slate-800 border-2 border-slate-600 hover:border-amber-400 text-left cursor-pointer transition">
-          <span class="w-6 h-6 rounded bg-amber
+          <span class="w-6 h-6 rounded bg-amber-500/20 border border-amber-400/50 text-amber-300 text-xs font-extrabold flex items-center justify-center shrink-0">B</span>
+          <span class="opt-label text-sm font-bold text-white truncate">Daun</span>
+        </button>
+        <button onclick="submitAnswer(2)" data-idx="2" class="duel-opt flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-slate-900/95 hover:bg-slate-800 border-2 border-slate-600 hover:border-amber-400 text-left cursor-pointer transition">
+          <span class="w-6 h-6 rounded bg-amber-500/20 border border-amber-400/50 text-amber-300 text-xs font-extrabold flex items-center justify-center shrink-0">C</span>
+          <span class="opt-label text-sm font-bold text-white truncate">Hutan</span>
+        </button>
+        <button onclick="submitAnswer(3)" data-idx="3" class="duel-opt flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-slate-900/95 hover:bg-slate-800 border-2 border-slate-600 hover:border-amber-400 text-left cursor-pointer transition">
+          <span class="w-6 h-6 rounded bg-amber-500/20 border border-amber-400/50 text-amber-300 text-xs font-extrabold flex items-center justify-center shrink-0">D</span>
+          <span class="opt-label text-sm font-bold text-white truncate">Jalan</span>
+        </button>
+      </div>
+
+      <div id="duel-legend" class="w-full px-3 py-1 rounded-lg bg-slate-950/90 border border-slate-800 text-center text-[11px] text-slate-300">
+        Serang: 0.0-2.0s = -35 HP • 2.1-4.0s = -20 HP • 4.1-6.0s = -10 HP
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 4. MODALS ==================== -->
+  <!-- Story Intro Modal -->
+  <div id="story-modal" class="fixed inset-0 z-30 hidden items-center justify-center bg-slate-950/85 backdrop-blur-sm p-4">
+    <div class="max-w-xl w-full bg-slate-900 border-2 border-amber-400/70 rounded-3xl p-6 md:p-7 shadow-2xl">
+      <div id="story-badge" class="inline-block px-3 py-1 rounded-full text-xs font-extrabold uppercase bg-amber-500/20 text-amber-300 mb-2">MISI 1 • PETA 1</div>
+      <h2 id="story-title" class="font-title text-2xl font-extrabold text-amber-200 mb-3">Hutan Pinus Lembah</h2>
+      <p id="story-body" class="text-sm text-slate-200 leading-relaxed bg-slate-950/80 border border-slate-800 rounded-2xl p-4 mb-5"></p>
+      <div class="flex justify-end">
+        <button onclick="beginExploration()" class="px-6 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-sm cursor-pointer transition">
+          Lanjutkan →
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Map Transition Modal -->
+  <div id="transition-modal" class="fixed inset-0 z-30 hidden items-center justify-center bg-slate-950/90 backdrop-blur-sm p-4">
+    <div class="max-w-lg w-full bg-slate-900 border-2 border-emerald-400/70 rounded-3xl p-6 md:p-7 text-center shadow-2xl">
+      <div class="inline-block px-3 py-1 rounded-full text-xs font-extrabold uppercase bg-emerald-500/20 text-emerald-300 mb-2">AREA AMAN</div>
+      <h2 id="trans-title" class="font-title text-2xl font-extrabold text-white mb-2">Boss Dikalahkan!</h2>
+      <p id="trans-desc" class="text-sm text-slate-300 mb-4">Jalur ke tahap berikutnya terbuka.</p>
+      <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden mb-5">
+        <div id="trans-bar" class="h-full bg-emerald-400 transition-all duration-300" style="width: 100%"></div>
+      </div>
+      <button id="btn-trans-next" onclick="proceedAfterTransition()" class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm cursor-pointer transition">
+        Lanjutkan →
+      </button>
+    </div>
+  </div>
+
+  <!-- Defeat Modal -->
+  <div id="defeat-modal" class="fixed inset-0 z-30 hidden items-center justify-center bg-slate-950/90 backdrop-blur-sm p-4">
+    <div class="max-w-md w-full bg-slate-900 border-2 border-rose-500/70 rounded-3xl p-6 text-center shadow-2xl">
+      <h2 class="font-title text-2xl font-extrabold text-rose-300 mb-2">Tenagamu Habis!</h2>
+      <p class="text-sm text-slate-300 mb-5">Ulangi duel melawan penjaga area atau kembali ke beranda.</p>
+      <div class="flex gap-3">
+        <button onclick="startDuel()" class="flex-1 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-sm cursor-pointer">Ulangi Duel</button>
+        <button onclick="returnHome()" class="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-sm cursor-pointer">Beranda</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Kamus Modal (72 Words) -->
+  <div id="kamus-modal" class="fixed inset-0 z-40 hidden items-center justify-center bg-slate-950/90 backdrop-blur-sm p-4">
+    <div class="max-w-5xl w-full max-h-[86vh] flex flex-col bg-slate-900 border-2 border-amber-400/70 rounded-3xl p-5 shadow-2xl">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+        <div>
+          <h2 class="font-title text-xl md:text-2xl font-extrabold text-amber-300">Kamus Mufradat (72 Kosakata)</h2>
+          <p class="text-xs text-slate-400">Seluruh mufradat tematik dari Misi Tariq, Nabil, dan Rizal.</p>
+        </div>
+        <button onclick="closeKamus()" class="px-4 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 cursor-pointer">Tutup</button>
+      </div>
+      <div class="flex flex-wrap items-center gap-2 my-3">
+        <input id="kamus-search" oninput="renderKamus()" type="text" placeholder="Cari arti, latin, atau Arab..." class="flex-1 min-w-[200px] px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white outline-none focus:border-amber-400" />
+        <button onclick="setKamusFilter('all')" data-f="all" class="kf-btn px-3 py-2 rounded-xl text-xs font-bold bg-amber-500 text-slate-950 cursor-pointer">Semua (72)</button>
+        <button onclick="setKamusFilter('tariq')" data-f="tariq" class="kf-btn px-3 py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 cursor-pointer">Tariq (24)</button>
+        <button onclick="setKamusFilter('nabil')" data-f="nabil" class="kf-btn px-3 py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 cursor-pointer">Nabil (24)</button>
+        <button onclick="setKamusFilter('rizal')" data-f="rizal" class="kf-btn px-3 py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 cursor-pointer">Rizal (24)</button>
+      </div>
+      <div id="kamus-list" class="flex-1 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 pr-1"></div>
+    </div>
+  </div>
+
+  <!-- Guide Modal -->
+  <div id="guide-modal" class="fixed inset-0 z-40 hidden items-center justify-center bg-slate-950/90 backdrop-blur-sm p-4">
+    <div class="max-w-2xl w-full bg-slate-900 border-2 border-sky-400/70 rounded-3xl p-6 shadow-2xl">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-800 mb-4">
+        <h2 class="font-title text-xl font-extrabold text-sky-300">Cara Bermain MufroQuest</h2>
+        <button onclick="closeGuide()" class="px-4 py-1.5 rounded-xl bg-slate-800 text-xs font-bold text-slate-200 cursor-pointer">Tutup</button>
+      </div>
+      <div class="space-y-3 text-xs md:text-sm text-slate-200">
+        <p><strong class="text-amber-300">1. Eksplorasi Peta:</strong> Gunakan <span class="text-amber-300 font-bold">WASD / Panah</span> untuk berjalan. Dekati gulungan mufradat dan tekan <span class="text-amber-300 font-bold">SPASI</span> hingga terkumpul 8/8, lalu dekati Boss dan tekan <span class="text-amber-300 font-bold">SPASI</span>.</p>
+        <p><strong class="text-emerald-300">2. Fase Menyerang (Timer 6.0s):</strong> Jawab 0.0-2.0s = <span class="text-sky-300 font-bold">-35 HP</span> (Lightning Strike), 2.1-4.0s = <span class="text-amber-300 font-bold">-20 HP</span> (Solid Hit), 4.1-6.0s = <span class="text-emerald-300 font-bold">-10 HP</span> (Light Strike), Salah/Habis = 0 HP.</p>
+        <p><strong class="text-rose-300">3. Fase Bertahan (Timer 6.0s):</strong> Jawab 0.0-1.0s = <span class="text-sky-300 font-bold">0 HP + Counter -5 HP</span> ke Boss, 1.1-2.0s = <span class="text-emerald-300 font-bold">0 HP Dodge</span>, 2.1-3.5s = -10 HP, 3.6-6.0s = -20 HP, Salah/Habis = <span class="text-rose-400 font-bold">-30 HP</span>.</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // STRICT RULE: Use ONLY double quotes "..." for all JS strings so Arabic apostrophes never cause SyntaxError.
+    const GAME_DATA = {
+      tariq: {
+        id: "tariq",
+        number: 1,
+        heroName: "TARIQ",
+        title: "Bara di Lembah Pegunungan",
+        maps: [
+          {
+            name: "Hutan Pinus Lembah",
+            bg: "forest",
+            bossName: "PENJAGA RIMBA",
+            bossHp: 90,
+            story: "Mata air desa menyusut. Tariq memasuki Hutan Pinus Lembah untuk mengumpulkan 8 mufradat alam sebelum menghadapi Penjaga Rimba.",
+            words: [
+              { id: "t1", ar: "غَابَةٌ", tr: "ghābah", idn: "hutan" },
+              { id: "t2", ar: "شَجَرَةٌ", tr: "syajarah", idn: "pohon" },
+              { id: "t3", ar: "وَرَقَةٌ", tr: "waraqah", idn: "daun" },
+              { id: "t4", ar: "رِيحٌ", tr: "rīḥ", idn: "angin" },
+              { id: "t5", ar: "طَرِيقٌ", tr: "ṭarīq", idn: "jalan" },
+              { id: "t6", ar: "مَشَى", tr: "masyā", idn: "berjalan" },
+              { id: "t7", ar: "أَمَامَ", tr: "amāma", idn: "di depan" },
+              { id: "t8", ar: "خَلْفَ", tr: "khalfa", idn: "di belakang" }
+            ]
+          },
+          {
+            name: "Ngarai Batu Kering",
+            bg: "canyon",
+            bossName: "GOLEM CADAS",
+            bossHp: 110,
+            story: "Panas terik menyengat di Ngarai Batu Kering. Kuasai 8 mufradat pegunungan untuk meruntuhkan Golem Cadas!",
+            words: [
+              { id: "t9", ar: "جَبَلٌ", tr: "jabal", idn: "gunung" },
+              { id: "t10", ar: "صَخْرَةٌ", tr: "ṣakhrah", idn: "batu besar" },
+              { id: "t11", ar: "حَارٌّ", tr: "ḥārr", idn: "panas" },
+              { id: "t12", ar: "شَمْسٌ", tr: "syams", idn: "matahari" },
+              { id: "t13", ar: "جَافٌّ", tr: "jāff", idn: "kering" },
+              { id: "t14", ar: "صَعِدَ", tr: "ṣa'ida", idn: "mendaki" },
+              { id: "t15", ar: "نَزَلَ", tr: "nazala", idn: "turun" },
+              { id: "t16", ar: "قَوِيٌّ", tr: "qawiyy", idn: "kuat" }
+            ]
+          },
+          {
+            name: "Hulu Mata Air Suci",
+            bg: "spring",
+            bossName: "BOSS BATU PURBA",
+            bossHp: 130,
+            story: "Tariq mencapai Hulu Mata Air Suci! Segel batu purba menyumbat aliran utama. Bebaskan mata air dengan 8 mufradat terakhir!",
+            words: [
+              { id: "t17", ar: "مَاءٌ", tr: "mā'", idn: "air" },
+              { id: "t18", ar: "نَبْعٌ", tr: "nab'", idn: "mata air" },
+              { id: "t19", ar: "بَارِدٌ", tr: "bārid", idn: "dingin" },
+              { id: "t20", ar: "نُورٌ", tr: "nūr", idn: "cahaya" },
+              { id: "t21", ar: "جَرَى", tr: "jarā", idn: "mengalir" },
+              { id: "t22", ar: "فَتَحَ", tr: "fataḥa", idn: "membuka" },
+              { id: "t23", ar: "صَافٍ", tr: "ṣāfin", idn: "jernih" },
+              { id: "t24", ar: "نَجَاةٌ", tr: "najāh", idn: "keselamatan" }
+            ]
+          }
+        ]
+      },
+      nabil: {
+        id: "nabil",
+        number: 2,
+        heroName: "NABIL",
+        title: "Bayang di Balik Reruntuhan Kota Tua",
+        maps: [
+          {
+            name: "Gerbang Kota Tua",
+            bg: "gate",
+            bossName: "PENJAGA GERBANG",
+            bossHp: 95,
+            story: "Sindikat pemburu barang kuno menyusup ke Gerbang Kota Tua. Kumpulkan 8 mufradat bangunan untuk menerobos masuk.",
+            words: [
+              { id: "n1", ar: "بَابٌ", tr: "bāb", idn: "pintu" },
+              { id: "n2", ar: "سُورٌ", tr: "sūr", idn: "tembok" },
+              { id: "n3", ar: "قَدِيمٌ", tr: "qadīm", idn: "kuno" },
+              { id: "n4", ar: "مَدِينَةٌ", tr: "madīnah", idn: "kota" },
+              { id: "n5", ar: "دَخَلَ", tr: "dakhala", idn: "masuk" },
+              { id: "n6", ar: "خَرَجَ", tr: "kharaja", idn: "keluar" },
+              { id: "n7", ar: "حَارِسٌ", tr: "ḥāris", idn: "penjaga" },
+              { id: "n8", ar: "مِفْتَاحٌ", tr: "miftāḥ", idn: "kunci" }
+            ]
+          },
+          {
+            name: "Lorong Bawah Tanah",
+            bg: "tunnel",
+            bossName: "BAYANG LORONG",
+            bossHp: 115,
+            story: "Lorong Bawah Tanah yang gelap menyimpan jejak jarahan sindikat. Gunakan 8 mufradat pencarian untuk menembus kegelapan.",
+            words: [
+              { id: "n9", ar: "مَظْلَمٌ", tr: "maẓlam", idn: "gelap" },
+              { id: "n10", ar: "تَحْتَ", tr: "taḥta", idn: "di bawah" },
+              { id: "n11", ar: "طَوِيلٌ", tr: "ṭawīl", idn: "panjang" },
+              { id: "n12", ar: "ضَيِّقٌ", tr: "ḍayyiq", idn: "sempit" },
+              { id: "n13", ar: "بَحَثَ", tr: "baḥatha", idn: "mencari" },
+              { id: "n14", ar: "وَجَدَ", tr: "wajada", idn: "menemukan" },
+              { id: "n15", ar: "صَوْتٌ", tr: "ṣawt", idn: "suara" },
+              { id: "n16", ar: "ظِلٌّ", tr: "ẓill", idn: "bayangan" }
+            ]
+          },
+          {
+            name: "Balai Prasasti Utama",
+            bg: "hall",
+            bossName: "KETUA SINDIKAT",
+            bossHp: 135,
+            story: "Ketua Sindikat bersiap membawa kabur kitab prasasti utama! Hentikan dia dengan 8 mufradat terakhir!",
+            words: [
+              { id: "n17", ar: "كِتَابٌ", tr: "kitāb", idn: "kitab" },
+              { id: "n18", ar: "رِسَالَةٌ", tr: "risālah", idn: "pesan" },
+              { id: "n19", ar: "غُرْفَةٌ", tr: "ghurfah", idn: "ruangan" },
+              { id: "n20", ar: "حَفِظَ", tr: "ḥafiẓa", idn: "menjaga" },
+              { id: "n21", ar: "قَرَأَ", tr: "qara'a", idn: "membaca" },
+              { id: "n22", ar: "كَتَبَ", tr: "kataba", idn: "menulis" },
+              { id: "n23", ar: "سِرٌّ", tr: "sirr", idn: "rahasia" },
+              { id: "n24", ar: "نَصْرٌ", tr: "naṣr", idn: "kemenangan" }
+            ]
+          }
+        ]
+      },
+      rizal: {
+        id: "rizal",
+        number: 3,
+        heroName: "RIZAL",
+        title: "Mengamankan Jalur Bantuan",
+        maps: [
+          {
+            name: "Persimpangan Jurang Batu",
+            bg: "cliff",
+            bossName: "PENGAWAS JURANG",
+            bossHp: 95,
+            story: "Rombongan logistik tertahan di Persimpangan Jurang Batu. Rizal memetakan 8 mufradat arah dan jarak sebelum duel.",
+            words: [
+              { id: "r1", ar: "مَفْرَقٌ", tr: "mafraq", idn: "persimpangan" },
+              { id: "r2", ar: "حُفْرَةٌ", tr: "ḥufrah", idn: "jurang" },
+              { id: "r3", ar: "قَرِيبٌ", tr: "qarīb", idn: "dekat" },
+              { id: "r4", ar: "بَعِيدٌ", tr: "ba'īd", idn: "jauh" },
+              { id: "r5", ar: "يَمِينٌ", tr: "yamīn", idn: "kanan" },
+              { id: "r6", ar: "يَسَارٌ", tr: "yasār", idn: "kiri" },
+              { id: "r7", ar: "اِنْتَبَهَ", tr: "intabaha", idn: "waspada" },
+              { id: "r8", ar: "سَرِيعٌ", tr: "sarī'", idn: "cepat" }
+            ]
+          },
+          {
+            name: "Bekas Pos Singgah",
+            bg: "camp",
+            bossName: "PERAMPOK POS",
+            bossHp: 115,
+            story: "Menjelang petang, Rizal merebut kembali Bekas Pos Singgah yang dikuasai pencegat bekal perjalanan.",
+            words: [
+              { id: "r9", ar: "صَبَاحٌ", tr: "ṣabāḥ", idn: "pagi" },
+              { id: "r10", ar: "مَسَاءٌ", tr: "masā'", idn: "sore" },
+              { id: "r11", ar: "لَيْلٌ", tr: "layl", idn: "malam" },
+              { id: "r12", ar: "اِسْتَرَاحَ", tr: "istarāḥa", idn: "beristirahat" },
+              { id: "r13", ar: "اِنْتَظَرَ", tr: "intaẓara", idn: "menunggu" },
+              { id: "r14", ar: "زَادٌ", tr: "zād", idn: "bekal" },
+              { id: "r15", ar: "سَاعَةٌ", tr: "sā'ah", idn: "waktu" },
+              { id: "r16", ar: "أَمَانٌ", tr: "amān", idn: "aman" }
+            ]
+          },
+          {
+            name: "Ngarai Penghadangan Utama",
+            bg: "gorge",
+            bossName: "PEMIMPIN PERAMPOK",
+            bossHp: 135,
+            story: "Blokade terakhir di Ngarai Penghadangan Utama! Kalahkan Pemimpin Perampok agar makanan dan obat-obatan sampai ke warga!",
+            words: [
+              { id: "r17", ar: "طَعَامٌ", tr: "ṭa'ām", idn: "makanan" },
+              { id: "r18", ar: "دَوَاءٌ", tr: "dawā'", idn: "obat" },
+              { id: "r19", ar: "حَمَلَ", tr: "ḥamala", idn: "membawa" },
+              { id: "r20", ar: "وَصَلَ", tr: "waṣala", idn: "sampai" },
+              { id: "r21", ar: "سَاعَدَ", tr: "sā'ada", idn: "menolong" },
+              { id: "r22", ar: "حَمَى", tr: "ḥamā", idn: "melindungi" },
+              { id: "r23", ar: "أَعْطَى", tr: "a'ṭā", idn: "memberi" },
+              { id: "r24", ar: "شُكْرٌ", tr: "syukr", idn: "terima kasih" }
+            ]
+          }
+        ]
+      }
+    };
+
+    const ALL_WORDS = [];
+    Object.values(GAME_DATA).forEach((m) => {
+      m.maps.forEach((mp, idx) => {
+        mp.words.forEach((w) => {
+          ALL_WORDS.push({ ...w, missionId: m.id, heroName: m.heroName, mapNum: idx + 1, mapName: mp.name });
+        });
+      });
+    });
+
+    // ==================== AUDIO SFX (WEB AUDIO API) ====================
+    const SFX = {
+      on: true,
+      ctx: null,
+      tone(freq, type, dur, vol = 0.12) {
+        if (!this.on) return;
+        try {
+          if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+          if (this.ctx.state === "suspended") this.ctx.resume();
+          const o = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          o.type = type;
+          o.frequency.setValueAtTime(freq, this.ctx.currentTime);
+          g.gain.setValueAtTime(vol, this.ctx.currentTime);
+          g.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + dur);
+          o.connect(g);
+          g.connect(this.ctx.destination);
+          o.start();
+          o.stop(this.ctx.currentTime + dur);
+        } catch (e) {}
+      },
+      click() { this.tone(520, "triangle", 0.08); },
+      collect() { this.tone(587, "sine", 0.12); setTimeout(() => this.tone(880, "sine", 0.18), 75); },
+      hit(heavy) { this.tone(heavy ? 180 : 260, "sawtooth", 0.22, 0.16); },
+      dodge() { this.tone(660, "sine", 0.16); },
+      hurt() { this.tone(130, "square", 0.25, 0.15); },
+      win() { [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => this.tone(f, "triangle", 0.24), i * 95)); }
+    };
+
+    function toggleSound() {
+      SFX.on = !SFX.on;
+      document.getElementById("btn-sound").textContent = SFX.on ? "SFX: ON" : "SFX: OFF";
+      if (SFX.on) SFX.click();
+    }
+
+    // ==================== GAME STATE ====================
+    const state = {
+      screen: "home",
+      missionId: "tariq",
+      mapIndex: 0,
+      heroHp: 100,
+      heroMaxHp: 100,
+      bossHp: 100,
+      bossMaxHp: 100,
+      time: 0,
+      keys: {},
+      mastered: new Set(),
+      player: { x: 180, y: 450, facing: 1, moving: false },
+      bossPos: { x: 950, y: 240 },
+      scrolls: [],
+      duel: {
+        sub: "prep", // "prep" | "question" | "feedback"
+        turn: "attack", // "attack" | "defend"
+        timer: 0,
+        word: null,
+        options: [],
+        correctIdx: 0,
+        weights: {},
+        lastId: null,
+        heroAnim: "idle",
+        bossAnim: "idle",
+        animT: 0,
+        shake: 0,
+        slash: null,
+        dmgFloat: null
+      }
+    };
+
+    try {
+      const saved = JSON.parse(localStorage.getItem("mufroquest_mastered") || "[]");
+      saved.forEach((id) => state.mastered.add(id));
+    } catch (e) {}
+
+    function markMastered(wordId) {
+      state.mastered.add(wordId);
+      document.getElementById("kamus-badge").textContent = state.mastered.size + "/72";
+      try {
+        localStorage.setItem("mufroquest_mastered", JSON.stringify(Array.from(state.mastered)));
+      } catch (e) {}
+    }
+
+    // ==================== EXPRESSIVE CHARACTER & MAP CANVAS RENDERER ====================
+    function drawCharacter(ctx, x, y, scale, facing, kind, anim, animT, time) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(scale * facing, scale);
+
+      const breath = Math.sin(time * 3.5) * 2;
+      let ox = 0;
+      let oy = breath;
+      let rot = 0;
+
+      if (anim === "walk") {
+        oy = Math.abs(Math.sin(time * 11)) * -4;
+        rot = Math.sin(time * 11) * 0.05;
+      } else if (anim === "attack") {
+        const p = Math.sin(Math.min(1, animT) * Math.PI);
+        ox = p * 70;
+        rot = p * 0.15;
+      } else if (anim === "dodge") {
+        const p = Math.sin(Math.min(1, animT) * Math.PI);
+        ox = -p * 44;
+        rot = -p * 0.2;
+      } else if (anim === "counter") {
+        const p = Math.sin(Math.min(1, animT) * Math.PI);
+        ox = p * 34;
+      } else if (anim === "hurt") {
+        const p = Math.sin(Math.min(1, animT) * Math.PI);
+        ox = -p * 26;
+        rot = -p * 0.14;
+      }
+
+      ctx.translate(ox, oy);
+      ctx.rotate(rot);
+
+      const isBoss = kind.startsWith("boss_");
+      // Ground shadow
+      ctx.fillStyle = "rgba(0,0,0,0.42)";
+      ctx.beginPath();
+      ctx.ellipse(0, isBoss ? 50 : 42, isBoss ? 36 : 22, isBoss ? 9 : 6, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (!isBoss) {
+        const themes = {
+          tariq: { body: "#15803d", dark: "#14532d", trim: "#fbbf24", scarf: "#ecfdf5", wrap: "#065f46", skin: "#f1c29b" },
+          nabil: { body: "#78350f", dark: "#451a03", trim: "#f59e0b", scarf: "#fef3c7", wrap: "#92400e", skin: "#eab68c" },
+          rizal: { body: "#1e3a8a", dark: "#172554", trim: "#38bdf8", scarf: "#dc2626", wrap: "#1d4ed8", skin: "#e5ae82" }
+        };
+        const c = themes[kind] || themes.tariq;
+
+        // Flowing Scarf
+        const wave = Math.sin(time * 5) * 4;
+        ctx.fillStyle = c.scarf;
+        ctx.beginPath();
+        ctx.moveTo(-8, -16);
+        ctx.quadraticCurveTo(-28, -8 + wave, -34, 14 + wave);
+        ctx.lineTo(-14, 10);
+        ctx.closePath();
+        ctx.fill();
+
+        // Articulated Legs & Boots
+        const swing = anim === "walk" ? Math.sin(time * 11) * 6 : 0;
+        ctx.fillStyle = "#1e293b";
+        ctx.fillRect(-10 - swing * 0.4, 10, 8, 22);
+        ctx.fillRect(3 + swing * 0.4, 10, 8, 22);
+        ctx.fillStyle = "#451a03";
+        ctx.fillRect(-11 - swing * 0.4, 30, 11, 10);
+        ctx.fillRect(2 + swing * 0.4, 30, 11, 10);
+
+        // Torso & Shoulders
+        ctx.fillStyle = c.body;
+        ctx.beginPath();
+        ctx.roundRect(-15, -18, 30, 30, 6);
+        ctx.fill();
+        ctx.strokeStyle = c.trim;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Belt
+        ctx.fillStyle = "#451a03";
+        ctx.fillRect(-15, 5, 30, 5);
+        ctx.fillStyle = c.trim;
+        ctx.fillRect(-4, 4, 8, 7);
+
+        // Front Arm & Signature Weapon
+        ctx.save();
+        ctx.translate(12, -12);
+        ctx.rotate(anim === "attack" ? -0.8 : 0.15);
+        ctx.fillStyle = c.dark;
+        ctx.fillRect(-4, 0, 8, 16);
+        ctx.fillStyle = c.skin;
+        ctx.beginPath();
+        ctx.arc(0, 17, 4, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (kind === "tariq") {
+          ctx.strokeStyle = "#78350f";
+          ctx.lineWidth = 3.5;
+          ctx.beginPath();
+          ctx.moveTo(-3, 30);
+          ctx.lineTo(10, -26);
+          ctx.stroke();
+          ctx.fillStyle = "#38bdf8";
+          ctx.beginPath();
+          ctx.moveTo(11, -35);
+          ctx.lineTo(16, -26);
+          ctx.lineTo(10, -18);
+          ctx.lineTo(5, -26);
+          ctx.closePath();
+          ctx.fill();
+        } else if (kind === "nabil") {
+          ctx.fillStyle = "#fbbf24";
+          ctx.fillRect(-5, 12, 12, 3);
+          ctx.fillStyle = "#e2e8f0";
+          ctx.beginPath();
+          ctx.moveTo(-2, 12);
+          ctx.lineTo(6, -26);
+          ctx.lineTo(-3, -20);
+          ctx.closePath();
+          ctx.fill();
+        } else {
+          ctx.strokeStyle = "#78350f";
+          ctx.lineWidth = 3.5;
+          ctx.beginPath();
+          ctx.moveTo(-3, 32);
+          ctx.lineTo(9, -28);
+          ctx.stroke();
+          ctx.fillStyle = "#93c5fd";
+          ctx.beginPath();
+          ctx.moveTo(10, -38);
+          ctx.lineTo(15, -24);
+          ctx.lineTo(4, -25);
+          ctx.closePath();
+          ctx.fill();
+        }
+        ctx.restore();
+
+        // Head
+        ctx.fillStyle = c.skin;
+        ctx.beginPath();
+        ctx.arc(0, -32, 14, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Headwear
+        if (kind === "tariq") {
+          ctx.fillStyle = "#291d18";
+          ctx.beginPath();
+          ctx.arc(0, -35, 14.5, Math.PI, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = c.wrap;
+          ctx.fillRect(-14, -40, 28, 6);
+          ctx.fillStyle = c.trim;
+          ctx.fillRect(-14, -36, 28, 2);
+        } else if (kind === "nabil") {
+          ctx.fillStyle = c.wrap;
+          ctx.beginPath();
+          ctx.arc(-1, -33, 16, Math.PI * 0.8, Math.PI * 2.2);
+          ctx.fill();
+        } else {
+          ctx.fillStyle = "#1f2937";
+          ctx.beginPath();
+          ctx.arc(0, -35, 14.5, Math.PI * 0.9, Math.PI * 2.1);
+          ctx.fill();
+          ctx.fillStyle = "#dc2626";
+          ctx.fillRect(-14, -20, 28, 6);
+        }
+
+        // Expressive Face (Blinking Eyes, Eyebrows, Mouth)
+        const blink = Math.sin(time * 1.8) > 0.96 && anim === "idle";
+        ctx.fillStyle = "#0f172a";
+        if (blink) {
+          ctx.fillRect(2, -32, 5, 2);
+          ctx.fillRect(9, -32, 4, 2);
+        } else {
+          ctx.beginPath();
+          ctx.arc(4.5, -32, 2.2, 0, Math.PI * 2);
+          ctx.arc(11, -32, 2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.strokeStyle = "#1c1917";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        if (anim === "attack") {
+          ctx.moveTo(2, -37);
+          ctx.lineTo(7, -34.5);
+          ctx.moveTo(14, -37);
+          ctx.lineTo(9, -34.5);
+        } else {
+          ctx.moveTo(2, -36);
+          ctx.lineTo(7, -36);
+          ctx.moveTo(9, -36);
+          ctx.lineTo(13.5, -36);
+        }
+        ctx.stroke();
+
+        ctx.strokeStyle = "#7c2d12";
+        ctx.beginPath();
+        if (anim === "attack") {
+          ctx.arc(8, -24, 3, 0, Math.PI * 2);
+        } else {
+          ctx.arc(8, -25.5, 3, 0.1 * Math.PI, 0.9 * Math.PI);
+        }
+        ctx.stroke();
+      } else {
+        // Boss Renderer
+        const bCol = {
+          boss_forest: ["#14532d", "#65a30d", "#bef264"],
+          boss_rock: ["#475569", "#94a3b8", "#38bdf8"],
+          boss_gate: ["#78350f", "#d97706", "#fde047"],
+          boss_shadow: ["#312e81", "#6366f1", "#e879f9"],
+          boss_bandit: ["#7f1d1d", "#dc2626", "#fde047"]
+        }[kind] || ["#475569", "#94a3b8", "#38bdf8"];
+
+        // Legs
+        ctx.fillStyle = bCol[0];
+        ctx.fillRect(-18, 22, 14, 25);
+        ctx.fillRect(4, 22, 14, 25);
+
+        // Armored Torso
+        ctx.beginPath();
+        ctx.roundRect(-26, -24, 52, 48, 8);
+        ctx.fill();
+        ctx.strokeStyle = bCol[1];
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        // Core Crystal
+        ctx.fillStyle = bCol[2];
+        ctx.beginPath();
+        ctx.moveTo(0, -10);
+        ctx.lineTo(8, 0);
+        ctx.lineTo(0, 10);
+        ctx.lineTo(-8, 0);
+        ctx.closePath();
+        ctx.fill();
+
+        // Shoulders & Heavy Fist
+        ctx.fillStyle = bCol[1];
+        ctx.beginPath();
+        ctx.arc(-26, -12, 13, 0, Math.PI * 2);
+        ctx.arc(26, -12, 13, 0, Math.PI * 2);
+        ctx.fill();
+
+        const punch = anim === "attack" ? 28 : 0;
+        ctx.fillStyle = bCol[0];
+        ctx.fillRect(20, -8, 14 + punch * 0.6, 22);
+        ctx.fillStyle = bCol[1];
+        ctx.beginPath();
+        ctx.arc(30 + punch, 12, 12, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Boss Head & Glowing Eyes
+        ctx.fillStyle = bCol[0];
+        ctx.beginPath();
+        ctx.roundRect(-16, -48, 32, 24, 7);
+        ctx.fill();
+        ctx.strokeStyle = bCol[1];
+        ctx.stroke();
+
+        ctx.fillStyle = bCol[2];
+        ctx.beginPath();
+        ctx.arc(5, -35, 3.2, 0, Math.PI * 2);
+        ctx.arc(13, -35, 2.8, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.restore();
+    }
+
+    function getBossKind(bg) {
+      if (bg === "forest") return "boss_forest";
+      if (bg === "canyon" || bg === "spring") return "boss_rock";
+      if (bg === "gate" || bg === "hall") return "boss_gate";
+      if (bg === "tunnel") return "boss_shadow";
+      return "boss_bandit";
+    }
+
+    function drawEnvironment(ctx, w, h, bg, time) {
+      const palettes = {
+        forest: ["#365314", "#3f6212", "#d6b88d"],
+        canyon: ["#7c2d12", "#9a3412", "#fdba74"],
+        spring: ["#115e59", "#0f766e", "#bae6fd"],
+        gate: ["#292524", "#44403c", "#a8a29e"],
+        tunnel: ["#090d16", "#1e293b", "#475569"],
+        hall: ["#1e1b4b", "#312e81", "#fbbf24"],
+        cliff: ["#0c4a6e", "#075985", "#cbd5e1"],
+        camp: ["#431407", "#7c2d12", "#fdba74"],
+        gorge: ["#450a0a", "#7f1d1d", "#e7e5e4"]
+      };
+      const p = palettes[bg] || palettes.forest;
+
+      const grad = ctx.createLinearGradient(0, 0, 0, h);
+      grad.addColorStop(0, p[0]);
+      grad.addColorStop(1, p[1]);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+
+      // Winding Trail
+      ctx.strokeStyle = p[2];
+      ctx.globalAlpha = 0.45;
+      ctx.lineWidth = 76;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(80, h * 0.72);
+      ctx.quadraticCurveTo(w * 0.48, h * 0.58, w * 0.85, h * 0.34);
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+
+      // Ambient particles
+      ctx.fillStyle = "rgba(254, 243, 199, 0.28)";
+      for (let i = 0; i < 16; i++) {
+        const px = (i * 197 + time * 16) % w;
+        const py = (i * 113 + Math.sin(time + i) * 18 + h) % h;
+        ctx.beginPath();
+        ctx.arc(px, py, 2.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // ==================== MISSION & EXPLORATION FLOW ====================
+    function startMission(missionId) {
+      SFX.click();
+      state.missionId = missionId;
+      state.mapIndex = 0;
+      state.heroHp = 100;
+      showStoryModal();
+    }
+
+    function showStoryModal() {
+      const m = GAME_DATA[state.missionId];
+      const mp = m.maps[state.mapIndex];
+      state.screen = "story";
+
+      document.getElementById("home-screen").classList.add("hidden");
+      document.getElementById("explore-hud").classList.add("hidden");
+      document.getElementById("duel-hud").classList.add("hidden");
+      document.getElementById("transition-modal").classList.add("hidden");
+      document.getElementById("transition-modal").classList.remove("flex");
+      document.getElementById("defeat-modal").classList.add("hidden");
+      document.getElementById("defeat-modal").classList.remove("flex");
+
+      document.getElementById("story-badge").textContent = "MISI " + m.number + ": " + m.heroName + " • PETA " + (state.mapIndex + 1) + "/3";
+      document.getElementById("story-title").textContent = mp.name;
+      document.getElementById("story-body").textContent = mp.story;
+
+      const modal = document.getElementById("story-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function beginExploration() {
+      SFX.click();
+      const m = GAME_DATA[state.missionId];
+      const mp = m.maps[state.mapIndex];
+
+      document.getElementById("story-modal").classList.add("hidden");
+      document.getElementById("story-modal").classList.remove("flex");
+
+      state.screen = "explore";
+      const hud = document.getElementById("explore-hud");
+      hud.classList.remove("hidden");
+      hud.classList.add("flex");
+
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      state.player.x = Math.max(100, w * 0.14);
+      state.player.y = Math.min(h - 130, h * 0.68);
+      state.player.facing = 1;
+      state.bossPos.x = w * 0.84;
+      state.bossPos.y = h * 0.34;
+
+      const spots = [
+        [0.24, 0.44], [0.34, 0.72], [0.45, 0.34], [0.52, 0.62],
+        [0.64, 0.46], [0.71, 0.72], [0.76, 0.54], [0.60, 0.28]
+      ];
+      state.scrolls = mp.words.map((word, i) => ({
+        word,
+        x: w * spots[i][0],
+        y: h * spots[i][1],
+        collected: false,
+        phase: i * 0.7
+      }));
+
+      updateExploreHud();
+    }
+
+    function updateExploreHud() {
+      const m = GAME_DATA[state.missionId];
+      const mp = m.maps[state.mapIndex];
+      const count = state.scrolls.filter((s) => s.collected).length;
+
+      document.getElementById("hud-hero-name").textContent = m.heroName;
+      document.getElementById("hud-hp-text").textContent = "HP: " + state.heroHp + "/100";
+      document.getElementById("hud-hp-bar").style.width = state.heroHp + "%";
+      document.getElementById("hud-map-title").textContent = "PETA " + (state.mapIndex + 1) + ": " + mp.name.toUpperCase();
+      document.getElementById("hud-scroll-count").textContent = count + "/8";
+
+      document.getElementById("hud-objective").textContent =
+        count < 8
+          ? "Kumpulkan " + (8 - count) + " mufradat lagi dengan [SPASI] untuk membuka duel Boss."
+          : "Semua mufradat terkumpul! Dekati " + mp.bossName + " dan tekan [SPASI]!";
+
+      const bar = document.getElementById("collected-bar");
+      bar.innerHTML = "";
+      state.scrolls.forEach((sc, i) => {
+        const el = document.createElement("div");
+        if (sc.collected) {
+          el.className = "px-2 py-1 rounded-lg bg-amber-500/20 border border-amber-400/60 text-center";
+          el.innerHTML = "<div class='font-arabic text-sm font-bold text-white'>" + sc.word.ar + "</div><div class='text-[10px] text-emerald-300'>" + sc.word.idn + "</div>";
+        } else {
+          el.className = "px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-[11px] font-bold text-slate-500";
+          el.textContent = "#" + (i + 1);
+        }
+        bar.appendChild(el);
+      });
+    }
+
+    let toastTimeout = null;
+    function triggerExploreSpace() {
+      if (state.screen !== "explore") return;
+      const px = state.player.x;
+      const py = state.player.y;
+
+      let target = null;
+      let best = 78;
+      state.scrolls.forEach((sc) => {
+        if (!sc.collected) {
+          const d = Math.hypot(px - sc.x, py - sc.y);
+          if (d < best) { best = d; target = sc; }
+        }
+      });
+
+      if (target) {
+        target.collected = true;
+        SFX.collect();
+        markMastered(target.word.id);
+        document.getElementById("toast-ar").textContent = target.word.ar;
+        document.getElementById("toast-tr").textContent = "(" + target.word.tr + ")";
+        document.getElementById("toast-idn").textContent = target.word.idn;
+        const tEl = document.getElementById("scroll-toast");
+        tEl.classList.remove("hidden");
+        if (toastTimeout) clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(() => tEl.classList.add("hidden"), 2000);
+        updateExploreHud();
+        return;
+      }
+
+      if (state.scrolls.every((s) => s.collected) && Math.hypot(px - state.bossPos.x, py - state.bossPos.y) < 110) {
+        startDuel();
+      }
+    }
+
+    // ==================== BOSS DUEL ENGINE ====================
+    function startDuel() {
+      const m = GAME_DATA[state.missionId];
+      const mp = m.maps[state.mapIndex];
+
+      state.screen = "duel";
+      state.heroHp = 100;
+      state.bossHp = mp.bossHp;
+      state.bossMaxHp = mp.bossHp;
+
+      document.getElementById("explore-hud").classList.add("hidden");
+      document.getElementById("explore-hud").classList.remove("flex");
+      document.getElementById("defeat-modal").classList.add("hidden");
+      document.getElementById("defeat-modal").classList.remove("flex");
+
+      const hud = document.getElementById("duel-hud");
+      hud.classList.remove("hidden");
+      hud.classList.add("flex");
+
+      document.getElementById("duel-hero-name").textContent = m.heroName;
+      document.getElementById("duel-boss-name").textContent = mp.bossName;
+      document.getElementById("duel-boss-sub").textContent = mp.name;
+
+      state.duel.weights = {};
+      state.duel.lastId = null;
+      state.duel.heroAnim = "idle";
+      state.duel.bossAnim = "idle";
+      state.duel.slash = null;
+      state.duel.dmgFloat = null;
+
+      syncDuelBars();
+      startPrepPhase("attack");
+    }
+
+    function syncDuelBars() {
+      document.getElementById("duel-hero-hp").textContent = Math.max(0, state.heroHp) + " / 100 HP";
+      document.getElementById("duel-hero-bar").style.width = Math.max(0, state.heroHp) + "%";
+      document.getElementById("duel-boss-hp").textContent = Math.max(0, state.bossHp) + " / " + state.bossMaxHp + " HP";
+      document.getElementById("duel-boss-bar").style.width = Math.max(0, (state.bossHp / state.bossMaxHp) * 100) + "%";
+    }
+
+    function startPrepPhase(turn) {
+      const d = state.duel;
+      d.sub = "prep";
+      d.turn = turn;
+      d.timer = 0;
+
+      document.getElementById("duel-panel").classList.add("hidden");
+      document.getElementById("duel-status-banner").classList.add("hidden");
+      document.getElementById("duel-timer-box").classList.remove("hidden");
+      document.getElementById("duel-timer-text").textContent = "SIAP";
+      document.getElementById("duel-timer-label").textContent = "PERSIAPAN FASE";
+
+      const banner = document.getElementById("duel-prep-banner");
+      banner.classList.remove("hidden");
+
+      const tag = document.getElementById("duel-phase-tag");
+      if (turn === "attack") {
+        document.getElementById("duel-prep-title").textContent = "GILIRAN MENYERANG — Bersiap!";
+        document.getElementById("duel-prep-sub").textContent = "Jawab cepat mufradat untuk serangan telak ke lawan!";
+        tag.textContent = "FASE MENYERANG";
+        tag.className = "mt-1.5 inline-block px-2 py-0.5 rounded text-[10px] font-extrabold uppercase bg-amber-500/20 text-amber-300";
+      } else {
+        document.getElementById("duel-prep-title").textContent = "GILIRAN BERTAHAN — Waspada serangan lawan!";
+        document.getElementById("duel-prep-sub").textContent = "Tangkis atau hindari serangan dengan menjawab tepat!";
+        tag.textContent = "FASE BERTAHAN";
+        tag.className = "mt-1.5 inline-block px-2 py-0.5 rounded text-[10px] font-extrabold uppercase bg-rose-500/20 text-rose-300";
+      }
+    }
+
+    function pickWordFromMap(words) {
+      const ws = words.map((w) => {
+        const solved = state.duel.weights[w.id] || 0;
+        let wt = 1 / Math.pow(2.5, solved);
+        if (w.id === state.duel.lastId) wt *= 0.15;
+        return wt;
+      });
+      const sum = ws.reduce((a, b) => a + b, 0);
+      let r = Math.random() * sum;
+      for (let i = 0; i < words.length; i++) {
+        r -= ws[i];
+        if (r <= 0) return words[i];
+      }
+      return words[0];
+    }
+
+    function startQuestionPhase() {
+      const mp = GAME_DATA[state.missionId].maps[state.mapIndex];
+      const d = state.duel;
+      d.sub = "question";
+      d.timer = 0;
+
+      const target = pickWordFromMap(mp.words);
+      d.word = target;
+      d.lastId = target.id;
+
+      const others = mp.words.filter((w) => w.id !== target.id).sort(() => Math.random() - 0.5).slice(0, 3);
+      const opts = [target, ...others].sort(() => Math.random() - 0.5);
+      d.options = opts;
+      d.correctIdx = opts.findIndex((w) => w.id === target.id);
+
+      document.getElementById("duel-prep-banner").classList.add("hidden");
+      document.getElementById("duel-status-banner").classList.add("hidden");
+      document.getElementById("duel-timer-box").classList.remove("hidden");
+      document.getElementById("duel-panel").classList.remove("hidden");
+
+      document.getElementById("duel-q-ar").textContent = target.ar;
+      document.getElementById("duel-q-tr").textContent = "(" + target.tr + ")";
+
+      document.querySelectorAll(".duel-opt").forEach((btn, i) => {
+        btn.disabled = false;
+        btn.className = "duel-opt flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-slate-900/95 hover:bg-slate-800 border-2 border-slate-600 hover:border-amber-400 text-left cursor-pointer transition";
+        btn.querySelector(".opt-label").textContent = opts[i].idn;
+      });
+
+      document.getElementById("duel-legend").textContent =
+        d.turn === "attack"
+          ? "Serang: 0.0-2.0s = -35 HP (Lightning) • 2.1-4.0s = -20 HP (Solid) • 4.1-6.0s = -10 HP (Light)"
+          : "Bertahan: 0.0-1.0s = Counter -5 HP • 1.1-2.0s = Dodge 0 HP • 2.1-3.5s = -10 HP • 3.6-6.0s = -20 HP";
+    }
+
+    function submitAnswer(idx) {
+      const d = state.duel;
+      if (d.sub !== "question") return;
+
+      d.sub = "feedback";
+      const elapsed = Math.min(6.0, d.timer);
+      d.timer = 0;
+
+      const isTimeout = idx === -1;
+      const isRight = !isTimeout && idx === d.correctIdx;
+
+      document.querySelectorAll(".duel-opt").forEach((btn, i) => {
+        btn.disabled = true;
+        if (i === d.correctIdx) {
+          btn.className = "duel-opt flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-emerald-950 border-2 border-emerald-400 text-left";
+        } else if (i === idx && !isRight) {
+          btn.className = "duel-opt flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-rose-950 border-2 border-rose-500 text-left";
+        }
+      });
+
+      if (isRight) {
+        d.weights[d.word.id] = (d.weights[d.word.id] || 0) + 1;
+        markMastered(d.word.id);
+      }
+
+      let statusTitle = "";
+      let statusDesc = "";
+      let borderCol = "border-amber-400";
+
+      if (d.turn === "attack") {
+        if (isRight) {
+          let dmg = 10;
+          let label = "LIGHT STRIKE!";
+          if (elapsed <= 2.0) { dmg = 35; label = "LIGHTNING STRIKE!"; borderCol = "border-sky-400"; }
+          else if (elapsed <= 4.0) { dmg = 20; label = "SOLID HIT!"; borderCol = "border-amber-400"; }
+          else { borderCol = "border-emerald-400"; }
+
+          SFX.hit(dmg >= 35);
+          state.bossHp = Math.max(0, state.bossHp - dmg);
+          d.heroAnim = "attack";
+          d.bossAnim = "hurt";
+          d.animT = 0;
+          d.shake = dmg >= 35 ? 11 : 6;
+          d.slash = { color: dmg >= 35 ? "#38bdf8" : "#fbbf24", t: 0.5 };
+          statusTitle = label + " Jawab cepat " + elapsed.toFixed(1) + "d";
+          statusDesc = "Serangan masuk! Arti \"" + d.word.ar + "\" adalah \"" + d.word.idn + "\".";
+          d.dmgFloat = { text: "-" + dmg, color: "#fbbf24", side: "boss", t: 1.3 };
+        } else {
+          SFX.hurt();
+          d.heroAnim = "attack";
+          d.bossAnim = "dodge";
+          d.animT = 0;
+          borderCol = "border-slate-500";
+          statusTitle = isTimeout ? "WAKTU HABIS! Serangan Meleset" : "SALAH JAWAB! Arti: " + d.word.idn;
+          statusDesc = "Kata \"" + d.word.ar + "\" (" + d.word.tr + ") berarti \"" + d.word.idn + "\".";
+          d.dmgFloat = { text: "0", color: "#94a3b8", side: "boss", t: 1.3 };
+        }
+      } else {
+        if (isRight) {
+          if (elapsed <= 1.0) {
+            SFX.dodge();
+            state.bossHp = Math.max(0, state.bossHp - 5);
+            d.heroAnim = "counter";
+            d.bossAnim = "hurt";
+            d.animT = 0;
+            borderCol = "border-sky-400";
+            statusTitle = "COUNTER-ATTACK! Tangkisan kilat " + elapsed.toFixed(1) + "d";
+            statusDesc = "Serangan lawan berhasil dipantulkan balik!";
+            d.dmgFloat = { text: "-5", color: "#38bdf8", side: "boss", t: 1.3 };
+          } else if (elapsed <= 2.0) {
+            SFX.dodge();
+            d.heroAnim = "dodge";
+            d.bossAnim = "attack";
+            d.animT = 0;
+            borderCol = "border-emerald-400";
+            statusTitle = "MENGHINDAR BERSIH! (" + elapsed.toFixed(1) + "d)";
+            statusDesc = "Kamu melompat mundur menghindari serangan tanpa terluka!";
+            d.dmgFloat = { text: "0", color: "#34d399", side: "hero", t: 1.3 };
+          } else if (elapsed <= 3.5) {
+            SFX.hurt();
+            state.heroHp = Math.max(0, state.heroHp - 10);
+            d.heroAnim = "hurt";
+            d.bossAnim = "attack";
+            d.animT = 0;
+            d.shake = 6;
+            borderCol = "border-amber-400";
+            statusTitle = "KESEREMPET! Terlambat menghindar (" + elapsed.toFixed(1) + "d)";
+            statusDesc = "Pertahanan agak terlambat, serangan menyerempet.";
+            d.dmgFloat = { text: "-10", color: "#fbbf24", side: "hero", t: 1.3 };
+          } else {
+            SFX.hurt();
+            state.heroHp = Math.max(0, state.heroHp - 20);
+            d.heroAnim = "hurt";
+            d.bossAnim = "attack";
+            d.animT = 0;
+            d.shake = 9;
+            borderCol = "border-orange-500";
+            statusTitle = "TERTANGKIS BERAT! (" + elapsed.toFixed(1) + "d)";
+            statusDesc = "Hampir kehabisan waktu, benturan terasa keras.";
+            d.dmgFloat = { text: "-20", color: "#f97316", side: "hero", t: 1.3 };
+          }
+        } else {
+          SFX.hurt();
+          state.heroHp = Math.max(0, state.heroHp - 30);
+          d.heroAnim = "hurt";
+          d.bossAnim = "attack";
+          d.animT = 0;
+          d.shake = 13;
+          borderCol = "border-rose-500";
+          statusTitle = isTimeout ? "WAKTU HABIS! Terkena Serangan Telak" : "SALAH JAWAB! Arti: " + d.word.idn;
+          statusDesc = "Kata \"" + d.word.ar + "\" (" + d.word.tr + ") berarti \"" + d.word.idn + "\".";
+          d.dmgFloat = { text: "-30", color: "#f43f5e", side: "hero", t: 1.3 };
+        }
+      }
+
+      syncDuelBars();
+
+      // Hide timer circle and display status banner in top-center slot
+      document.getElementById("duel-timer-box").classList.add("hidden");
+      const sb = document.getElementById("duel-status-banner");
+      sb.className = "max-w-md w-full bg-slate-950/95 border-2 " + borderCol + " rounded-2xl px-4 py-2 text-center shadow-2xl";
+      document.getElementById("duel-status-title").textContent = statusTitle;
+      document.getElementById("duel-status-desc").textContent = statusDesc;
+      sb.classList.remove("hidden");
+    }
+
+    function onBossDefeated() {
+      SFX.win();
+      const m = GAME_DATA[state.missionId];
+      const mp = m.maps[state.mapIndex];
+      const hasNext = state.mapIndex < m.maps.length - 1;
+
+      state.screen = "transition";
+      document.getElementById("duel-hud").classList.add("hidden");
+      document.getElementById("duel-hud").classList.remove("flex");
+
+      document.getElementById("trans-title").textContent = mp.bossName + " Dikalahkan!";
+      document.getElementById("trans-desc").textContent = hasNext
+        ? "Jalur ke " + m.maps[state.mapIndex + 1].name + " terbuka!"
+        : "Selamat! Seluruh 3 peta Misi " + m.heroName + " telah berhasil diselesaikan!";
+      document.getElementById("btn-trans-next").textContent = hasNext ? "Lanjutkan ke Peta Berikutnya →" : "Selesai & Kembali ke Beranda";
+
+      const modal = document.getElementById("transition-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function proceedAfterTransition() {
+      SFX.click();
+      const m = GAME_DATA[state.missionId];
+      if (state.mapIndex < m.maps.length - 1) {
+        state.mapIndex += 1;
+        showStoryModal();
+      } else {
+        returnHome();
+      }
+    }
+
+    function returnHome() {
+      state.screen = "home";
+      ["explore-hud", "duel-hud", "story-modal", "transition-modal", "defeat-modal"].forEach((id) => {
+        const el = document.getElementById(id);
+        el.classList.add("hidden");
+        el.classList.remove("flex");
+      });
+      document.getElementById("home-screen").classList.remove("hidden");
+    }
+
+    // ==================== KAMUS & GUIDE MODALS ====================
+    let kamusFilter = "all";
+    function openKamus() {
+      SFX.click();
+      renderKamus();
+      const m = document.getElementById("kamus-modal");
+      m.classList.remove("hidden");
+      m.classList.add("flex");
+    }
+    function closeKamus() {
+      const m = document.getElementById("kamus-modal");
+      m.classList.add("hidden");
+      m.classList.remove("flex");
+    }
+    function setKamusFilter(f) {
+      kamusFilter = f;
+      document.querySelectorAll(".kf-btn").forEach((b) => {
+        b.className = b.getAttribute("data-f") === f
+          ? "kf-btn px-3 py-2 rounded-xl text-xs font-bold bg-amber-500 text-slate-950 cursor-pointer"
+          : "kf-btn px-3 py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 cursor-pointer";
+      });
+      renderKamus();
+    }
+    function renderKamus() {
+      const q = (document.getElementById("kamus-search").value || "").toLowerCase().trim();
+      const list = document.getElementById("kamus-list");
+      list.innerHTML = "";
+      ALL_WORDS.filter((w) => {
+        if (kamusFilter !== "all" && w.missionId !== kamusFilter) return false;
+        if (!q) return true;
+        return w.idn.toLowerCase().includes(q) || w.tr.toLowerCase().includes(q) || w.ar.includes(q);
+      }).forEach((w) => {
+        const done = state.mastered.has(w.id);
+        const card = document.createElement("div");
+        card.className = "p-3 rounded-xl border " + (done ? "bg-slate-950 border-amber-400/60" : "bg-slate-950/70 border-slate-800") + " flex items-center justify-between gap-2";
+        card.innerHTML =
+          "<div><div class='text-[10px] font-bold text-amber-300 uppercase'>" + w.heroName + " • Peta " + w.mapNum + (done ? " ✓" : "") + "</div>" +
+          "<div class='text-sm font-extrabold text-white'>" + w.idn + "</div>" +
+          "<div class='text-xs italic text-slate-400'>" + w.tr + "</div></div>" +
+          "<div class='font-arabic text-2xl font-bold text-amber-200'>" + w.ar + "</div>";
+        list.appendChild(card);
+      });
+    }
+    function openGuide() {
+      SFX.click();
+      const m = document.getElementById("guide-modal");
+      m.classList.remove("hidden");
+      m.classList.add("flex");
+    }
+    function closeGuide() {
+      const m = document.getElementById("guide-modal");
+      m.classList.add("hidden");
+      m.classList.remove("flex");
+    }
+
+    // ==================== MAIN LOOP & RENDER ====================
+    const canvas = document.getElementById("gameCanvas");
+    const ctx = canvas.getContext("2d");
+
+    function resize() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resize);
+
+    let prevT = performance.now();
+    function loop(now) {
+      const dt = Math.min(0.05, (now - prevT) / 1000);
+      prevT = now;
+      state.time += dt;
+
+      if (state.screen === "explore") {
+        let dx = 0;
+        let dy = 0;
+        if (state.keys["KeyW"] || state.keys["ArrowUp"]) dy -= 1;
+        if (state.keys["KeyS"] || state.keys["ArrowDown"]) dy += 1;
+        if (state.keys["KeyA"] || state.keys["ArrowLeft"]) dx -= 1;
+        if (state.keys["KeyD"] || state.keys["ArrowRight"]) dx += 1;
+        if (dx !== 0 || dy !== 0) {
+          const l = Math.hypot(dx, dy);
+          state.player.x += (dx / l) * 260 * dt;
+          state.player.y += (dy / l) * 260 * dt;
+          if (dx !== 0) state.player.facing = dx > 0 ? 1 : -1;
+          state.player.moving = true;
+        } else {
+          state.player.moving = false;
+        }
+        state.player.x = Math.max(55, Math.min(canvas.width - 55, state.player.x));
+        state.player.y = Math.max(115, Math.min(canvas.height - 95, state.player.y));
+      } else if (state.screen === "duel") {
+        const d = state.duel;
+        d.animT += dt * 2.1;
+        if (d.animT >= 1) { d.heroAnim = "idle"; d.bossAnim = "idle"; }
+        if (d.shake > 0) d.shake = Math.max(0, d.shake - dt * 26);
+        if (d.slash) { d.slash.t -= dt; if (d.slash.t <= 0) d.slash = null; }
+        if (d.dmgFloat) { d.dmgFloat.t -= dt; if (d.dmgFloat.t <= 0) d.dmgFloat = null; }
+
+        if (d.sub === "prep") {
+          d.timer += dt;
+          document.getElementById("duel-prep-bar").style.width = Math.min(100, (d.timer / 3.0) * 100) + "%";
+          if (d.timer >= 3.0) startQuestionPhase();
+        } else if (d.sub === "question") {
+          d.timer += dt;
+          const rem = Math.max(0, 6.0 - d.timer);
+          document.getElementById("duel-timer-text").textContent = rem.toFixed(1) + "s";
+          document.getElementById("duel-timer-label").textContent = d.turn === "attack" ? "WAKTU SERANG" : "WAKTU BERTAHAN";
+          if (d.timer >= 6.0) submitAnswer(-1);
+        } else if (d.sub === "feedback") {
+          d.timer += dt;
+          if (d.timer >= 1.65) {
+            if (state.bossHp <= 0) onBossDefeated();
+            else if (state.heroHp <= 0) {
+              SFX.hurt();
+              state.screen = "defeat";
+              document.getElementById("duel-hud").classList.add("hidden");
+              document.getElementById("duel-hud").classList.remove("flex");
+              const dm = document.getElementById("defeat-modal");
+              dm.classList.remove("hidden");
+              dm.classList.add("flex");
+            } else {
+              startPrepPhase(d.turn === "attack" ? "defend" : "attack");
+            }
+          }
+        }
+      }
+
+      render();
+      requestAnimationFrame(loop);
+    }
+
+    function render() {
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      if (state.screen === "explore") {
+        const mp = GAME_DATA[state.missionId].maps[state.mapIndex];
+        drawEnvironment(ctx, w, h, mp.bg, state.time);
+
+        const allDone = state.scrolls.every((s) => s.collected);
+        state.scrolls.forEach((sc) => {
+          if (sc.collected) return;
+          const bob = Math.sin(state.time * 3 + sc.phase) * 4;
+          const near = Math.hypot(state.player.x - sc.x, state.player.y - sc.y) < 78;
+
+          ctx.save();
+          ctx.translate(sc.x, sc.y + bob);
+          ctx.fillStyle = near ? "rgba(251,191,36,0.45)" : "rgba(251,191,36,0.2)";
+          ctx.beginPath();
+          ctx.arc(0, 0, near ? 38 : 26, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = "#fef3c7";
+          ctx.strokeStyle = "#b45309";
+          ctx.lineWidth = 2;
+          ctx.fillRect(-13, -16, 26, 32);
+          ctx.strokeRect(-13, -16, 26, 32);
+
+          ctx.font = "bold 20px Amiri, serif";
+          ctx.textAlign = "center";
+          ctx.fillStyle = "#ffffff";
+          ctx.fillText(sc.word.ar, 0, -24);
+
+          if (near) {
+            ctx.fillStyle = "rgba(15,23,42,0.92)";
+            ctx.fillRect(-66, 22, 132, 22);
+            ctx.font = "bold 11px Plus Jakarta Sans, sans-serif";
+            ctx.fillStyle = "#fde68a";
+            ctx.fillText("[SPASI] Ambil Mufradat", 0, 37);
+          }
+          ctx.restore();
+        });
+
+        drawCharacter(ctx, state.bossPos.x, state.bossPos.y, 1.2, -1, getBossKind(mp.bg), "idle", 0, state.time);
+        ctx.font = "bold 11px Plus Jakarta Sans, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillStyle = allDone ? "#fda4af" : "#e2e8f0";
+        ctx.fillText(allDone ? "[SPASI] DUEL: " + mp.bossName : mp.bossName, state.bossPos.x, state.bossPos.y - 62);
+
+        drawCharacter(ctx, state.player.x, state.player.y, 1.15, state.player.facing, state.missionId, state.player.moving ? "walk" : "idle", 0, state.time);
+      } else if (state.screen === "duel") {
+        const mp = GAME_DATA[state.missionId].maps[state.mapIndex];
+        const d = state.duel;
+
+        ctx.save();
+        if (d.shake > 0) ctx.translate((Math.random() - 0.5) * d.shake, (Math.random() - 0.5) * d.shake);
+
+        drawEnvironment(ctx, w, h, mp.bg, state.time);
+        ctx.fillStyle = "rgba(2, 6, 23, 0.45)";
+        ctx.fillRect(0, 0, w, h);
+
+        // Ground at ~48% viewport height so BOTH Hero & Boss stand 100% visible ABOVE bottom #duel-panel
+        const heroX = w * 0.28;
+        const bossX = w * 0.72;
+        const groundY = h * 0.48;
+
+        drawCharacter(ctx, heroX, groundY, 1.45, 1, state.missionId, d.heroAnim, d.animT, state.time);
+        drawCharacter(ctx, bossX, groundY - 4, 1.55, -1, getBossKind(mp.bg), d.bossAnim, d.animT, state.time);
+
+        if (d.slash) {
+          ctx.save();
+          ctx.strokeStyle = d.slash.color;
+          ctx.lineWidth = 7;
+          ctx.beginPath();
+          ctx.moveTo(bossX - 55, groundY - 50);
+          ctx.lineTo(bossX + 35, groundY + 40);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Clean Damage Number ONLY above character/boss head
+        if (d.dmgFloat) {
+          const fx = d.dmgFloat.side === "boss" ? bossX : heroX;
+          const fy = groundY - 92 - (1.3 - d.dmgFloat.t) * 22;
+          ctx.font = "900 32px Plus Jakarta Sans, sans-serif";
+          ctx.textAlign = "center";
+          ctx.strokeStyle = "#020617";
+          ctx.lineWidth = 6;
+          ctx.strokeText(d.dmgFloat.text, fx, fy);
+          ctx.fillStyle = d.dmgFloat.color;
+          ctx.fillText(d.dmgFloat.text, fx, fy);
+        }
+
+        ctx.restore();
+      }
+    }
+
+    // ==================== KEYBOARD CONTROLS ====================
+    window.addEventListener("keydown", (e) => {
+      state.keys[e.code] = true;
+      if (e.code === "Escape") {
+        closeKamus();
+        closeGuide();
+        if (state.screen === "explore") returnHome();
+      }
+      if (state.screen === "explore") {
+        if (e.code === "Space") { e.preventDefault(); triggerExploreSpace(); }
+        if (e.code === "KeyK") openKamus();
+      } else if (state.screen === "duel" && state.duel.sub === "question") {
+        if (e.code === "KeyA") submitAnswer(0);
+        if (e.code === "KeyB") submitAnswer(1);
+        if (e.code === "KeyC") submitAnswer(2);
+        if (e.code === "KeyD") submitAnswer(3);
+      }
+    });
+    window.addEventListener("keyup", (e) => { state.keys[e.code] = false; });
+
+    // Boot
+    resize();
+    document.getElementById("kamus-badge").textContent = state.mastered.size + "/72";
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
