@@ -1,25 +1,37 @@
 (() => {
   // === 1. IMAGE PRELOADER DENGAN AUTO-FALLBACK ===
   const imageCache = {};
-  function getLoadedImage(src) {
+  function getLoadedImage(src, onReady = null) {
     if (!src) return null;
     if (!imageCache[src]) {
       const img = new Image();
-      const entry = { img, loaded: false, error: false };
-      img.onload = () => { entry.loaded = true; };
-      img.onerror = () => { entry.error = true; };
+      const entry = { img, loaded: false, error: false, callbacks: [] };
+      if (onReady) entry.callbacks.push(onReady);
+      img.onload = () => {
+        entry.loaded = true;
+        entry.callbacks.forEach(cb => cb(img));
+        entry.callbacks = [];
+      };
+      img.onerror = () => {
+        entry.error = true;
+        entry.callbacks = [];
+      };
       img.src = src;
       imageCache[src] = entry;
+    } else if (imageCache[src].loaded && !imageCache[src].error) {
+      if (onReady) onReady(imageCache[src].img);
+    } else if (!imageCache[src].error && onReady) {
+      imageCache[src].callbacks.push(onReady);
     }
     return imageCache[src].loaded && !imageCache[src].error ? imageCache[src].img : null;
   }
 
   function preloadMissionAssets(mission) {
-    Object.values(mission.heroSprites).forEach(getLoadedImage);
+    Object.values(mission.heroSprites).forEach(src => getLoadedImage(src));
     mission.maps.forEach(m => {
       getLoadedImage(m.bgImage);
       getLoadedImage(m.duelBgImage);
-      Object.values(m.boss.sprites).forEach(getLoadedImage);
+      Object.values(m.boss.sprites).forEach(src => getLoadedImage(src));
     });
   }
 
@@ -66,6 +78,13 @@
     const homeBg = document.getElementById("home-bg-layer");
     grid.innerHTML = "";
 
+    // Langsung muat & pasang latar utama beranda (home-default.png)
+    getLoadedImage(MUFROQUEST_DATA.homeBackgrounds.default, img => {
+      if (homeBg.classList.contains("theme-default")) {
+        homeBg.style.backgroundImage = `url('${img.src}')`;
+      }
+    });
+
     MUFROQUEST_DATA.missions.forEach(m => {
       const card = document.createElement("div");
       card.className = "mission-card";
@@ -91,7 +110,9 @@
       card.addEventListener("mouseenter", () => {
         homeBg.className = `home-bg-layer theme-${m.id}`;
         const customBg = getLoadedImage(MUFROQUEST_DATA.homeBackgrounds[m.id]);
-        homeBg.style.backgroundImage = customBg ? `url('${customBg.src}')` : "";
+        if (customBg) {
+          homeBg.style.backgroundImage = `url('${customBg.src}')`;
+        }
       });
 
       card.addEventListener("mouseleave", () => {
@@ -225,7 +246,6 @@
     const ms = state.mapState;
     if (!ms) return;
 
-    // Cek gulungan terdekat
     for (const s of ms.scrolls) {
       if (!s.collected && Math.hypot(ms.player.x - s.x, ms.player.y - s.y) < 72) {
         s.collected = true;
@@ -237,7 +257,6 @@
       }
     }
 
-    // Cek tantangan ke Boss
     if (ms.collectedCount >= 8 && Math.hypot(ms.player.x - ms.bossPos.x, ms.player.y - ms.bossPos.y) < 105) {
       playTone(440, 0.22, "sawtooth");
       startDuel();
@@ -264,7 +283,6 @@
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, W, H);
 
-    // Siluet pegunungan/reruntuhan latar belakang
     ctx.fillStyle = "rgba(15, 23, 42, 0.28)";
     ctx.beginPath();
     ctx.moveTo(0, H * 0.48);
@@ -279,7 +297,6 @@
     ctx.fill();
 
     if (!isDuel) {
-      // Jalur setapak alami di tengah peta eksplorasi
       ctx.strokeStyle = "rgba(254, 243, 199, 0.22)";
       ctx.lineWidth = 46;
       ctx.lineCap = "round";
@@ -288,7 +305,6 @@
       ctx.bezierCurveTo(W * 0.32, H * 0.38, W * 0.62, H * 0.64, W * 0.88, H * 0.5);
       ctx.stroke();
     } else {
-      // Lantai arena tarung berada di tengah layar (di atas kotak soal)
       const groundY = H * 0.56;
       const gGrad = ctx.createLinearGradient(0, groundY, 0, H);
       gGrad.addColorStop(0, "rgba(15, 23, 42, 0.72)");
@@ -327,21 +343,21 @@
     ctx.ellipse(0, 46 * scale, 28 * scale, 9 * scale, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // Jika file gambar PNG sudah tersedia di folder assets/characters/, gunakan gambar tersebut
     if (spriteImg) {
-      const spriteW = (isBoss ? 175 : 145) * scale;
+      const ratio = spriteImg.naturalWidth && spriteImg.naturalHeight
+        ? spriteImg.naturalWidth / spriteImg.naturalHeight
+        : 0.75;
       const spriteH = (isBoss ? 195 : 165) * scale;
+      const spriteW = spriteH * ratio;
       ctx.save();
       if (facing < 0) ctx.scale(-1, 1);
       if (isHit) ctx.filter = "brightness(1.8) sepia(0.6)";
-      ctx.drawImage(spriteImg, -spriteW / 2, -spriteH + 46 * scale, spriteW, spriteH);
+      ctx.drawImage(spriteImg, -spriteW / 2, -spriteH + 48 * scale, spriteW, spriteH);
       ctx.restore();
     } else {
-      // Fallback anatomi karakter berwajah & bersendi di Canvas
       ctx.save();
       ctx.scale(facing * scale, scale);
 
-      // Kaki kuda-kuda
       ctx.strokeStyle = "#1e293b";
       ctx.lineWidth = 9;
       ctx.lineCap = "round";
@@ -352,29 +368,24 @@
       ctx.lineTo(15, 42);
       ctx.stroke();
 
-      // Badan / Jubah
       ctx.fillStyle = isHit ? "#fca5a5" : colors.robe;
       ctx.beginPath();
       ctx.roundRect(-18, -22, 36, 44, 10);
       ctx.fill();
 
-      // Syal / Sabuk aksen
       ctx.fillStyle = colors.scarf;
       ctx.fillRect(-18, -4, 36, 7);
 
-      // Kepala & Wajah
       ctx.fillStyle = colors.skin;
       ctx.beginPath();
       ctx.arc(0, -38, 16, 0, Math.PI * 2);
       ctx.fill();
 
-      // Penutup kepala / Mahkota Boss
       ctx.fillStyle = isBoss ? colors.accent : colors.robe;
       ctx.beginPath();
       ctx.arc(0, -42, 16.5, Math.PI, 0);
       ctx.fill();
 
-      // Mata & Alis ekspresif
       ctx.fillStyle = isBoss ? "#ef4444" : "#0f172a";
       ctx.beginPath();
       ctx.arc(6, -38, 2.6, 0, Math.PI * 2);
@@ -387,7 +398,6 @@
       ctx.lineTo(10, isAttacking ? -40 : -42);
       ctx.stroke();
 
-      // Mulut
       ctx.beginPath();
       if (isAttacking || isHit) {
         ctx.arc(6, -31, 3, 0, Math.PI * 2);
@@ -398,7 +408,6 @@
         ctx.stroke();
       }
 
-      // Tangan & Senjata
       const armAngle = isAttacking ? -0.45 : 0.25;
       ctx.save();
       ctx.translate(10, -10);
@@ -410,7 +419,6 @@
       ctx.lineTo(22, 4);
       ctx.stroke();
 
-      // Tongkat / Pedang energi
       ctx.strokeStyle = colors.weapon;
       ctx.lineWidth = 4.5;
       ctx.beginPath();
@@ -426,7 +434,7 @@
       ctx.font = "700 13px 'Plus Jakarta Sans', sans-serif";
       ctx.textAlign = "center";
       ctx.fillStyle = "#fef3c7";
-      ctx.fillText(label, 0, -76 * scale);
+      ctx.fillText(label, 0, -125 * scale);
     }
 
     ctx.restore();
@@ -440,7 +448,6 @@
     const W = canvas.width;
     const H = canvas.height;
 
-    // Gerak pemain
     let dx = 0, dy = 0;
     if (state.keys["KeyW"] || state.keys["ArrowUp"]) dy -= 1;
     if (state.keys["KeyS"] || state.keys["ArrowDown"]) dy += 1;
@@ -460,7 +467,6 @@
       if (ms.toastTimer === 0) document.getElementById("map-toast").classList.add("hidden");
     }
 
-    // Render latar peta (gambar PNG jika tersedia, atau tema Canvas)
     const mapBgImg = getLoadedImage(ms.mapData.bgImage);
     if (mapBgImg) {
       ctx.drawImage(mapBgImg, 0, 0, W, H);
@@ -468,7 +474,6 @@
       drawEnvironmentTheme(ctx, W, H, ms.mapData.theme, false);
     }
 
-    // Render 8 gulungan mufradat
     ms.scrolls.forEach(s => {
       if (s.collected) return;
       s.bob += 0.05;
@@ -502,7 +507,6 @@
       ctx.restore();
     });
 
-    // Render Boss di ujung peta
     const nearBoss = Math.hypot(ms.player.x - ms.bossPos.x, ms.player.y - ms.bossPos.y) < 105;
     drawCharacterFigure(ctx, ms.bossPos.x, ms.bossPos.y, {
       colors: {
@@ -526,7 +530,6 @@
       ctx.fillText(`Kumpulkan ${8 - ms.collectedCount} mufradat lagi!`, ms.bossPos.x, ms.bossPos.y + 68);
     }
 
-    // Render Hero
     drawCharacterFigure(ctx, ms.player.x, ms.player.y, {
       colors: state.mission.heroColors,
       spriteImg: getLoadedImage(state.mission.heroSprites.idle),
@@ -556,9 +559,9 @@
       mapData,
       bossHp: mapData.boss.maxHp,
       bossMaxHp: mapData.boss.maxHp,
-      phase: "attack", // "attack" | "defend"
-      subState: "prep", // "prep" | "question" | "resolve"
-      timer: 2.6, // Jeda persiapan ~3 detik tanpa angka hitung mundur
+      phase: "attack",
+      subState: "prep",
+      timer: 2.6,
       questionDuration: 6.0,
       currentWord: null,
       lastWordAr: null,
@@ -569,7 +572,7 @@
       bossPose: "idle",
       shakeTimer: 0,
       slashEffect: null,
-      floatingDamages: [] // { x, y, text, color, alpha }
+      floatingDamages: []
     };
 
     document.getElementById("duel-hero-name").textContent = state.mission.heroName.toUpperCase();
@@ -652,7 +655,6 @@
     document.getElementById("duel-arabic-word").textContent = ds.currentWord.ar;
     document.getElementById("duel-translit-word").textContent = `(${ds.currentWord.latin})`;
 
-    // Ambil 3 pengecoh dari peta yang sama
     const distractors = ds.mapData.words
       .filter(w => w.ar !== ds.currentWord.ar)
       .sort(() => Math.random() - 0.5)
@@ -688,23 +690,20 @@
     const canvas = document.getElementById("duel-canvas");
     const heroX = canvas.width * 0.28;
     const bossX = canvas.width * 0.72;
-    const headY = canvas.height * 0.56 - 95;
+    const headY = canvas.height * 0.56 - 145;
 
-    // Tandai tombol benar/salah
     document.querySelectorAll(".option-btn").forEach(b => {
       b.disabled = true;
       if (b.dataset.correct === "1") b.classList.add("correct");
       else if (b === clickedBtn && !isCorrect) b.classList.add("wrong");
     });
 
-    // Update bobot kata (kata benar makin jarang keluar, salah makin sering)
     if (isCorrect) {
       ds.wordWeights[ds.currentWord.ar] = Math.max(2, (ds.wordWeights[ds.currentWord.ar] || 10) - 4);
     } else {
       ds.wordWeights[ds.currentWord.ar] = Math.min(20, (ds.wordWeights[ds.currentWord.ar] || 10) + 5);
     }
 
-    // Ganti lingkaran timer dengan Banner Status / Alasan Hit di tengah atas
     document.getElementById("duel-timer-box").classList.add("hidden");
     const banner = document.getElementById("duel-status-banner");
     const bTitle = document.getElementById("duel-status-title");
@@ -722,7 +721,7 @@
         ds.heroPose = "attack";
         ds.bossPose = "hit";
         ds.shakeTimer = 14;
-        ds.slashEffect = { x: bossX, y: headY + 45, timer: 18, color: dmg === 35 ? "#38bdf8" : "#fbbf24" };
+        ds.slashEffect = { x: bossX, y: headY + 65, timer: 18, color: dmg === 35 ? "#38bdf8" : "#fbbf24" };
         addFloatingDamage(bossX, headY, `-${dmg} HP`, "#fbbf24");
         playTone(dmg === 35 ? 820 : 620, 0.2);
 
@@ -740,7 +739,6 @@
         bSub.textContent = `Arti yang benar dari "${ds.currentWord.ar}" adalah "${ds.currentWord.id}".`;
       }
     } else {
-      // Fase Bertahan
       if (isCorrect && elapsed <= 1.0) {
         ds.bossHp = Math.max(0, ds.bossHp - 5);
         ds.bossOffsetX = -90;
@@ -810,7 +808,6 @@
     const H = canvas.height;
     const dt = 1 / 60;
 
-    // Update timer
     ds.timer -= dt;
     if (ds.subState === "question") {
       ds.timer_snapshot = ds.timer;
@@ -840,7 +837,6 @@
       enterDuelPrepPhase();
     }
 
-    // Smooth return posisi karakter
     ds.heroOffsetX *= 0.88;
     ds.bossOffsetX *= 0.88;
 
@@ -850,7 +846,6 @@
       ctx.translate((Math.random() - 0.5) * 10, (Math.random() - 0.5) * 10);
     }
 
-    // Background arena
     const duelBgImg = getLoadedImage(ds.mapData.duelBgImage);
     if (duelBgImg) {
       ctx.drawImage(duelBgImg, 0, 0, W, H);
@@ -858,7 +853,6 @@
       drawEnvironmentTheme(ctx, W, H, ds.mapData.theme, true);
     }
 
-    // Posisi karakter di atas panel soal (groundY = H * 0.56)
     const groundY = H * 0.56 - 42;
     const heroX = W * 0.28 + ds.heroOffsetX;
     const bossX = W * 0.72 + ds.bossOffsetX;
@@ -889,7 +883,6 @@
       isBoss: true
     });
 
-    // Efek tebasan kilat
     if (ds.slashEffect && ds.slashEffect.timer > 0) {
       ds.slashEffect.timer--;
       ctx.save();
@@ -904,7 +897,6 @@
       ctx.restore();
     }
 
-    // Angka damage melayang bersih di atas kepala
     ds.floatingDamages.forEach(fd => {
       fd.y -= 0.75;
       fd.alpha -= 0.014;
