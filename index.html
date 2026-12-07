@@ -10,7 +10,7 @@
   <!-- Google Fonts for Clean UI & Clear Arabic Diacritaics (Harakat) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cinzel:wght@700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cinzel:wght@700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     * {
       box-sizing: border-box;
@@ -22,7 +22,7 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      font-family: 'Inter', sans-serif;
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
       background-color: #0e1726;
       color: #f8fafc;
     }
@@ -221,106 +221,111 @@
   </div>
 
   <!-- ==================== 3. BOSS DUEL HUD ==================== -->
-  <div id="duelHud" class="fixed inset-0 z-10 pointer-events-none hidden flex-col justify-between p-4 md:p-6">
-    <!-- Top Combatants Bar & Timer -->
-    <div class="w-full max-w-6xl mx-auto flex items-center justify-between gap-4">
+  <div id="duelHud" class="fixed inset-0 z-10 pointer-events-none hidden flex-col justify-between p-3 md:p-4">
+    <!-- Top Combatants Bar & Timer / Action Status Slot -->
+    <div class="w-full max-w-6xl mx-auto flex items-start justify-between gap-3">
       <!-- Hero HP -->
-      <div class="flex items-center gap-3 bg-slate-950/90 border-2 border-emerald-500/50 rounded-2xl p-3 w-72 shadow-2xl">
-        <canvas id="duelHeroPortrait" width="52" height="52" class="w-13 h-13 rounded-xl border border-emerald-400/60 bg-slate-900 shrink-0"></canvas>
+      <div class="flex items-center gap-3 bg-slate-950/90 border-2 border-emerald-500/50 rounded-2xl p-2.5 w-64 md:w-72 shadow-2xl shrink-0">
+        <canvas id="duelHeroPortrait" width="52" height="52" class="w-12 h-12 rounded-xl border border-emerald-400/60 bg-slate-900 shrink-0"></canvas>
         <div class="w-full">
           <div class="flex justify-between items-center text-xs font-bold">
             <span id="duelHeroName" class="text-emerald-200 uppercase">TARIQ</span>
             <span id="duelHeroHpText" class="text-emerald-300">100 / 100 HP</span>
           </div>
-          <div class="w-full h-3 bg-slate-800 rounded-full overflow-hidden mt-1.5 border border-slate-700">
+          <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden mt-1 border border-slate-700">
             <div id="duelHeroHpBar" class="h-full bg-gradient-to-r from-emerald-500 to-teal-300 transition-all duration-300" style="width: 100%"></div>
           </div>
-          <div id="duelPhaseBadge" class="mt-1.5 inline-block px-2 py-0.5 rounded text-[11px] font-bold uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-400/40">
+          <div id="duelPhaseBadge" class="mt-1 inline-block px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-400/40">
             PERSIAPAN
           </div>
         </div>
       </div>
 
-      <!-- Center Timer Circle -->
-      <div class="flex flex-col items-center">
-        <div id="duelTimerRing" class="w-20 h-20 rounded-full bg-slate-950/95 border-4 border-amber-400 flex flex-col items-center justify-center shadow-[0_0_25px_rgba(251,191,36,0.4)]">
-          <span id="duelTimerText" class="text-2xl font-extrabold text-amber-300 tabular-nums">6.0s</span>
+      <!-- Center Slot: Alternates between Circular 6.0s Timer AND Action Status / Hit Reason Banner -->
+      <div class="flex-1 flex flex-col items-center justify-center min-h-[82px]">
+        <!-- Active Question Circular Timer -->
+        <div id="duelTimerBox" class="flex flex-col items-center">
+          <div id="duelTimerRing" class="w-16 h-16 md:w-18 md:h-18 rounded-full bg-slate-950/95 border-4 border-amber-400 flex flex-col items-center justify-center shadow-[0_0_25px_rgba(251,191,36,0.4)]">
+            <span id="duelTimerText" class="text-xl md:text-2xl font-extrabold text-amber-300 tabular-nums">6.0s</span>
+          </div>
+          <span id="duelTimerSub" class="mt-1 px-2.5 py-0.5 rounded-full bg-slate-950/90 border border-slate-700 text-[10px] font-bold tracking-wider uppercase text-slate-300">
+            TIMER 6.0 DETIK
+          </span>
         </div>
-        <span id="duelTimerSub" class="mt-1 px-2.5 py-0.5 rounded-full bg-slate-950/90 border border-slate-700 text-[11px] font-bold tracking-wider uppercase text-slate-300">
-          TIMER 6.0 DETIK
-        </span>
+
+        <!-- Action Status & Hit/Dodge Reason Banner (Replaces Timer Circle during feedback) -->
+        <div id="duelStatusBanner" class="hidden max-w-md w-full bg-slate-950/95 border-2 border-amber-400 rounded-2xl px-4 py-2.5 text-center shadow-[0_0_25px_rgba(0,0,0,0.85)] backdrop-blur-md">
+          <div id="duelStatusTitle" class="text-sm md:text-base font-extrabold text-amber-300 tracking-wide">
+            LIGHTNING STRIKE! Jawab kilat 1.3s
+          </div>
+          <p id="duelStatusDetail" class="text-xs text-slate-200 mt-0.5 leading-snug">
+            Serangan petir menghantam telak ke lawan!
+          </p>
+        </div>
       </div>
 
       <!-- Boss HP -->
-      <div class="flex items-center gap-3 bg-slate-950/90 border-2 border-rose-500/50 rounded-2xl p-3 w-72 shadow-2xl">
+      <div class="flex items-center gap-3 bg-slate-950/90 border-2 border-rose-500/50 rounded-2xl p-2.5 w-64 md:w-72 shadow-2xl shrink-0">
         <div class="w-full text-right">
           <div class="flex justify-between items-center text-xs font-bold">
             <span id="duelBossHpText" class="text-rose-300">120 / 120 HP</span>
             <span id="duelBossName" class="text-rose-200 uppercase">PENJAGA RIMBA</span>
           </div>
-          <div class="w-full h-3 bg-slate-800 rounded-full overflow-hidden mt-1.5 border border-slate-700">
+          <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden mt-1 border border-slate-700">
             <div id="duelBossHpBar" class="h-full bg-gradient-to-l from-rose-600 to-orange-400 transition-all duration-300 ml-auto" style="width: 100%"></div>
           </div>
-          <div id="duelBossTitle" class="mt-1.5 text-[11px] font-semibold text-rose-300/80 uppercase tracking-wider">
+          <div id="duelBossTitle" class="mt-1 text-[10px] font-semibold text-rose-300/80 uppercase tracking-wider">
             Penjaga Peta 1
           </div>
         </div>
-        <canvas id="duelBossPortrait" width="52" height="52" class="w-13 h-13 rounded-xl border border-rose-400/60 bg-slate-900 shrink-0"></canvas>
+        <canvas id="duelBossPortrait" width="52" height="52" class="w-12 h-12 rounded-xl border border-rose-400/60 bg-slate-900 shrink-0"></canvas>
       </div>
     </div>
 
     <!-- Center Dramatic Unnumbered Preparation Banner (Shown during 3.0s transition pause) -->
-    <div id="duelPrepBanner" class="hidden self-center my-auto max-w-xl w-full bg-slate-950/95 border-2 border-amber-400/80 rounded-2xl p-6 text-center shadow-[0_0_40px_rgba(0,0,0,0.85)] backdrop-blur-md">
+    <div id="duelPrepBanner" class="hidden self-center my-auto max-w-xl w-full bg-slate-950/95 border-2 border-amber-400/80 rounded-2xl p-5 text-center shadow-[0_0_40px_rgba(0,0,0,0.85)] backdrop-blur-md">
       <div id="duelPrepTag" class="inline-block px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-widest bg-amber-500/20 text-amber-300 border border-amber-400/40 mb-2">
         GILIRAN MENYERANG
       </div>
-      <p id="duelPrepMessage" class="text-lg md:text-xl font-bold text-white leading-relaxed">
+      <p id="duelPrepMessage" class="text-base md:text-lg font-bold text-white leading-relaxed">
         Kumpulkan fokusmu... hantam balik dengan mufradat!
       </p>
-      <div class="w-48 h-1.5 bg-slate-800 rounded-full mx-auto mt-4 overflow-hidden">
+      <div class="w-48 h-1.5 bg-slate-800 rounded-full mx-auto mt-3.5 overflow-hidden">
         <div id="duelPrepProgress" class="h-full bg-amber-400 transition-all duration-75" style="width: 0%"></div>
       </div>
     </div>
 
-    <!-- Center Result Feedback Banner (Shown briefly after answering or timeout) -->
-    <div id="duelFeedbackBanner" class="hidden self-center my-auto max-w-lg w-full bg-slate-950/95 border-2 border-sky-400 rounded-2xl px-6 py-4 text-center shadow-2xl">
-      <div id="duelFeedbackTitle" class="text-xl font-extrabold text-amber-300">LIGHTNING STRIKE! -35 HP</div>
-      <p id="duelFeedbackDetail" class="text-sm text-slate-200 mt-1">Jawaban tepat dalam 1.4 detik!</p>
-    </div>
-
-    <!-- Bottom Question & 4 Options Panel -->
-    <div id="duelQuestionPanel" class="pointer-events-auto w-full max-w-4xl mx-auto flex flex-col items-center gap-3">
+    <!-- Sleek Compact Bottom Question & 4 Options Panel (Kept ~26% height so characters stand fully visible above) -->
+    <div id="duelQuestionPanel" class="pointer-events-auto w-full max-w-4xl mx-auto flex flex-col items-center gap-2">
       <!-- Arabic Question Box -->
-      <div class="w-full bg-slate-950/95 border-2 border-amber-400/70 rounded-2xl px-6 py-3.5 text-center shadow-2xl">
-        <div class="text-xs font-semibold uppercase tracking-wider text-amber-300/90">Apa arti dari mufradat berikut?</div>
-        <div class="flex items-center justify-center gap-4 mt-1">
-          <span id="duelArabicWord" class="font-arabic text-4xl md:text-5xl font-bold text-white">شَجَرَةٌ</span>
-          <span id="duelTranslitWord" class="text-base md:text-lg italic text-amber-200">(syajarah)</span>
-        </div>
+      <div class="w-full bg-slate-950/95 border-2 border-amber-400/70 rounded-xl px-4 py-2 text-center shadow-2xl flex flex-wrap items-center justify-center gap-3">
+        <span class="text-xs font-semibold uppercase tracking-wider text-amber-300/90">Arti kata:</span>
+        <span id="duelArabicWord" class="font-arabic text-3xl md:text-4xl font-bold text-white leading-normal">شَجَرَةٌ</span>
+        <span id="duelTranslitWord" class="text-sm md:text-base italic text-amber-200">({syajarah})</span>
       </div>
 
       <!-- 4 Answer Buttons [A] [B] [C] [D] -->
-      <div class="w-full grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <button data-opt="0" class="duel-opt-btn flex items-center gap-3 px-4 py-3 rounded-xl bg-slate-900/95 hover:bg-slate-800 border-2 border-slate-600 hover:border-amber-400 text-left transition cursor-pointer shadow-lg">
-          <span class="w-8 h-8 rounded-lg bg-amber-500/20 border border-amber-400/50 text-amber-300 font-extrabold flex items-center justify-center shrink-0">A</span>
-          <span class="opt-text text-base font-bold text-white">Pohon</span>
+      <div class="w-full grid grid-cols-2 gap-2">
+        <button data-opt="0" class="duel-opt-btn flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-slate-900/95 hover:bg-slate-800 border-2 border-slate-600 hover:border-amber-400 text-left transition cursor-pointer shadow-lg">
+          <span class="w-7 h-7 rounded-lg bg-amber-500/20 border border-amber-400/50 text-amber-300 text-sm font-extrabold flex items-center justify-center shrink-0">A</span>
+          <span class="opt-text text-sm md:text-base font-bold text-white truncate">Pohon</span>
         </button>
-        <button data-opt="1" class="duel-opt-btn flex items-center gap-3 px-4 py-3 rounded-xl bg-slate-900/95 hover:bg-slate-800 border-2 border-slate-600 hover:border-amber-400 text-left transition cursor-pointer shadow-lg">
-          <span class="w-8 h-8 rounded-lg bg-amber-500/20 border border-amber-400/50 text-amber-300 font-extrabold flex items-center justify-center shrink-0">B</span>
-          <span class="opt-text text-base font-bold text-white">Daun</span>
+        <button data-opt="1" class="duel-opt-btn flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-slate-900/95 hover:bg-slate-800 border-2 border-slate-600 hover:border-amber-400 text-left transition cursor-pointer shadow-lg">
+          <span class="w-7 h-7 rounded-lg bg-amber-500/20 border border-amber-400/50 text-amber-300 text-sm font-extrabold flex items-center justify-center shrink-0">B</span>
+          <span class="opt-text text-sm md:text-base font-bold text-white truncate">Daun</span>
         </button>
-        <button data-opt="2" class="duel-opt-btn flex items-center gap-3 px-4 py-3 rounded-xl bg-slate-900/95 hover:bg-slate-800 border-2 border-slate-600 hover:border-amber-400 text-left transition cursor-pointer shadow-lg">
-          <span class="w-8 h-8 rounded-lg bg-amber-500/20 border border-amber-400/50 text-amber-300 font-extrabold flex items-center justify-center shrink-0">C</span>
-          <span class="opt-text text-base font-bold text-white">Hutan</span>
+        <button data-opt="2" class="duel-opt-btn flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-slate-900/95 hover:bg-slate-800 border-2 border-slate-600 hover:border-amber-400 text-left transition cursor-pointer shadow-lg">
+          <span class="w-7 h-7 rounded-lg bg-amber-500/20 border border-amber-400/50 text-amber-300 text-sm font-extrabold flex items-center justify-center shrink-0">C</span>
+          <span class="opt-text text-sm md:text-base font-bold text-white truncate">Hutan</span>
         </button>
-        <button data-opt="3" class="duel-opt-btn flex items-center gap-3 px-4 py-3 rounded-xl bg-slate-900/95 hover:bg-slate-800 border-2 border-slate-600 hover:border-amber-400 text-left transition cursor-pointer shadow-lg">
-          <span class="w-8 h-8 rounded-lg bg-amber-500/20 border border-amber-400/50 text-amber-300 font-extrabold flex items-center justify-center shrink-0">D</span>
-          <span class="opt-text text-base font-bold text-white">Jalan</span>
+        <button data-opt="3" class="duel-opt-btn flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-slate-900/95 hover:bg-slate-800 border-2 border-slate-600 hover:border-amber-400 text-left transition cursor-pointer shadow-lg">
+          <span class="w-7 h-7 rounded-lg bg-amber-500/20 border border-amber-400/50 text-amber-300 text-sm font-extrabold flex items-center justify-center shrink-0">D</span>
+          <span class="opt-text text-sm md:text-base font-bold text-white truncate">Jalan</span>
         </button>
       </div>
 
       <!-- Phase Rules Legend -->
-      <div id="duelRuleLegend" class="w-full px-4 py-1.5 rounded-xl bg-slate-950/90 border border-slate-700 text-center text-[11px] md:text-xs text-slate-300">
+      <div id="duelRuleLegend" class="w-full px-3 py-1 rounded-lg bg-slate-950/90 border border-slate-700 text-center text-[11px] text-slate-300">
         Serang: 0.0–2.0s = Lightning Strike (-35 HP) • 2.1–4.0s = Solid Hit (-20 HP) • 4.1–6.0s = Light Strike (-10 HP)
       </div>
     </div>
@@ -674,188 +679,7 @@
               { id: 'r2_4', ar: 'اِسْتَرَاحَ', tr: 'istarāḥa', idn: 'Beristirahat' },
               { id: 'r2_5', ar: 'اِنْتَظَرَ', tr: 'intaẓara', idn: 'Menunggu' },
               { id: 'r2_6', ar: 'زَادٌ', tr: 'zād', idn: 'Bekal' },
-              { id: 'r2_7', ar: 'سَاعَةٌ', tr: "sā'ah", idn: 'Jam / Waktu' },
-              { id: 'r2_8', ar: 'أَمَانٌ', tr: 'amān', idn: 'Aman' }
-            ]
-          },
-          {
-            id: 'rizal-3',
-            name: 'Ngarai Penghadangan Utama',
-            themeLabel: 'Makanan, Obat & Pertolongan',
-            bgStyle: 'ambush_gorge',
-            bossName: 'PEMIMPIN BLOKADE',
-            bossTitle: 'Penguasa Ngarai Penghadangan',
-            bossMaxHp: 135,
-            narrative: 'Inilah titik akhir blokade: Ngarai Penghadangan Utama! Makanan dan obat-obatan warga harus segera lewat. Kalahkan Pemimpin Blokade dengan penguasaan mufradatmu!',
-            words: [
-              { id: 'r3_1', ar: 'طَعَامٌ', tr: "ṭa'ām", idn: 'Makanan' },
-              { id: 'r3_2', ar: 'دَوَاءٌ', tr: "dawā'", idn: 'Obat' },
-              { id: 'r3_3', ar: 'حَمَلَ', tr: 'ḥamala', idn: 'Membawa' },
-              { id: 'r3_4', ar: 'وَصَلَ', tr: 'waṣala', idn: 'Sampai / Tiba' },
-              { id: 'r3_5', ar: 'سَاعَدَ', tr: "sā'ada", idn: 'Menolong / Membantu' },
-              { id: 'r3_6', ar: 'حَمَى', tr: 'ḥamā', idn: 'Melindungi' },
-              { id: 'r3_7', ar: 'أَعْطَى', tr: "a'ṭā", idn: 'Memberi' },
-              { id: 'r3_8', ar: 'شُكْرٌ', tr: 'syukr', idn: 'Terima kasih' }
-            ]
-          }
-        ]
-      }
-    ];
-
-    // Flatten all 72 words for Kamus Mufradat
-    const ALL_WORDS = [];
-    MISSIONS.forEach((m) => {
-      m.maps.forEach((mp, idx) => {
-        mp.words.forEach((w) => {
-          ALL_WORDS.push({
-            ...w,
-            missionId: m.id,
-            heroName: m.heroName,
-            missionTitle: m.title,
-            mapIndex: idx + 1,
-            mapName: mp.name
-          });
-        });
-      });
-    });
-
-    // ==================== 2. PROCEDURAL WEB AUDIO SFX ENGINE ====================
-    const SoundFX = {
-      enabled: true,
-      ctx: null,
-      init() {
-        if (!this.ctx) {
-          const AudioCtx = window.AudioContext || window.webkitAudioContext;
-          if (AudioCtx) this.ctx = new AudioCtx();
-        }
-        if (this.ctx && this.ctx.state === 'suspended') {
-          this.ctx.resume();
-        }
-      },
-      playTone(freq, type, duration, vol = 0.14, delay = 0) {
-        if (!this.enabled) return;
-        this.init();
-        if (!this.ctx) return;
-        const now = this.ctx.currentTime + delay;
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
-        osc.type = type;
-        osc.frequency.setValueAtTime(freq, now);
-        gain.gain.setValueAtTime(vol, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
-        osc.connect(gain);
-        gain.connect(this.ctx.destination);
-        osc.start(now);
-        osc.stop(now + duration);
-      },
-      collect() {
-        this.playTone(523.25, 'triangle', 0.14, 0.16, 0);
-        this.playTone(659.25, 'triangle', 0.16, 0.16, 0.08);
-        this.playTone(783.99, 'sine', 0.24, 0.18, 0.16);
-      },
-      lightningStrike() {
-        this.playTone(880, 'sawtooth', 0.12, 0.18, 0);
-        this.playTone(1174.66, 'square', 0.18, 0.16, 0.06);
-        this.playTone(220, 'sawtooth', 0.28, 0.2, 0.1);
-      },
-      solidHit() {
-        this.playTone(440, 'triangle', 0.16, 0.18, 0);
-        this.playTone(554.37, 'triangle', 0.2, 0.16, 0.07);
-      },
-      lightHit() {
-        this.playTone(349.23, 'sine', 0.18, 0.15, 0);
-      },
-      dodgeCounter() {
-        this.playTone(659.25, 'sine', 0.12, 0.15, 0);
-        this.playTone(987.77, 'triangle', 0.22, 0.18, 0.07);
-      },
-      hurt() {
-        this.playTone(180, 'sawtooth', 0.22, 0.22, 0);
-        this.playTone(125, 'square', 0.26, 0.2, 0.08);
-      },
-      victory() {
-        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
-          this.playTone(f, 'triangle', 0.28, 0.17, i * 0.11);
-        });
-      },
-      click() {
-        this.playTone(480, 'sine', 0.08, 0.1, 0);
-      }
-    };
-
-    // ==================== 3. GLOBAL GAME STATE ====================
-    const state = {
-      screen: 'home', // 'home' | 'narrative' | 'explore' | 'duel' | 'transition' | 'defeat'
-      missionIndex: 0,
-      mapIndex: 0,
-      heroHp: 100,
-      heroMaxHp: 100,
-      bossHp: 100,
-      bossMaxHp: 100,
-      masteredIds: new Set(),
-      // Exploration entities
-      player: {
-        x: 180,
-        y: 420,
-        speed: 255,
-        facing: 1, // 1 right, -1 left
-        walkCycle: 0,
-        moving: false
-      },
-      scrolls: [], // 8 items on current map
-      bossEntity: {
-        x: 980,
-        y: 260,
-        radius: 54
-      },
-      particles: [],
-      keys: {},
-      // Duel Engine
-      duel: {
-        subState: 'prep', // 'prep' | 'question' | 'feedback'
-        turnType: 'attack', // 'attack' | 'defense'
-        prepElapsed: 0,
-        prepDuration: 3.0, // 3.0s unnumbered preparation
-        questionElapsed: 0,
-        questionDuration: 6.0, // 6.0s answer timer
-        feedbackElapsed: 0,
-        feedbackDuration: 1.45,
-        currentWord: null,
-        options: [],
-        correctIndex: 0,
-        selectedOption: -1,
-        correctCounts: {}, // weighted reduction for already-answered-correctly words
-        lastWordId: null,
-        // Visual combat animation states
-        heroAnim: 'idle', // 'idle' | 'attack' | 'dodge' | 'counter' | 'hurt'
-        bossAnim: 'idle',
-        animTimer: 0,
-        slashEffect: null,
-        floatingText: null,
-        screenShake: 0
-      },
-      time: 0
-    };
-
-    // Load saved mastery from localStorage safely
-    try {
-      const saved = JSON.parse(localStorage.getItem('mufroquest_mastered') || '[]');
-      if (Array.isArray(saved)) saved.forEach((id) => state.masteredIds.add(id));
-    } catch (e) {
-      // Ignore storage errors
-    }
-
-    function saveMastery(wordId) {
-      if (wordId) state.masteredIds.add(wordId);
-      updateKamusBadge();
-      try {
-        localStorage.setItem('mufroquest_mastered', JSON.stringify([...state.masteredIds]));
-      } catch (e) {
-        // Ignore storage errors
-      }
-    }
-
-    // ==================== 4. EXPRESSIVE CHARACTER & PORTRAIT RENDERER ====================
+    // ==================== 4. ARTICULATED CHARACTER & PORTRAIT RENDERER ====================
     function drawExpressiveCharacter(ctx, opts) {
       const {
         x, y, scale = 1, facing = 1,
@@ -871,37 +695,48 @@
       ctx.scale(scale * facing, scale);
 
       // Idle breathing & walk bobbing
-      const breath = Math.sin(time * 3.4) * 2.5;
+      const breath = Math.sin(time * 3.4) * 2.2;
       let offsetX = 0;
       let offsetY = isPortrait ? 0 : breath;
       let tilt = 0;
 
       if (anim === 'walk') {
-        offsetY = Math.abs(Math.sin(time * 11)) * -5;
-        tilt = Math.sin(time * 11) * 0.06;
+        offsetY = Math.abs(Math.sin(time * 11)) * -4.5;
+        tilt = Math.sin(time * 11) * 0.05;
       } else if (anim === 'attack') {
         const lunge = Math.sin(Math.min(1, animProgress) * Math.PI);
-        offsetX = lunge * 42;
-        tilt = lunge * 0.18;
+        offsetX = lunge * 75;
+        tilt = lunge * 0.16;
+        // Motion dash afterimage
+        if (!isPortrait && lunge > 0.25) {
+          ctx.save();
+          ctx.globalAlpha = 0.22;
+          ctx.fillStyle = '#38bdf8';
+          ctx.beginPath();
+          ctx.ellipse(-22, -16, 16, 38, 0.15, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
       } else if (anim === 'dodge') {
         const backstep = Math.sin(Math.min(1, animProgress) * Math.PI);
-        offsetX = -backstep * 34;
+        offsetX = -backstep * 46;
         tilt = -backstep * 0.22;
-        // Draw afterimage silhouette
-        ctx.save();
-        ctx.globalAlpha = 0.28;
-        ctx.fillStyle = '#38bdf8';
-        ctx.beginPath();
-        ctx.ellipse(26, -24, 18, 34, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
+        if (!isPortrait) {
+          ctx.save();
+          ctx.globalAlpha = 0.26;
+          ctx.fillStyle = '#34d399';
+          ctx.beginPath();
+          ctx.ellipse(26, -18, 16, 36, -0.15, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
       } else if (anim === 'counter') {
         const parry = Math.sin(Math.min(1, animProgress) * Math.PI);
-        offsetX = parry * 22;
+        offsetX = parry * 36;
         tilt = parry * 0.12;
       } else if (anim === 'hurt') {
         const recoil = Math.sin(Math.min(1, animProgress) * Math.PI);
-        offsetX = -recoil * 22;
+        offsetX = -recoil * 28;
         tilt = -recoil * 0.16;
       }
 
@@ -912,127 +747,270 @@
 
       // Ground shadow (only when not portrait)
       if (!isPortrait) {
-        ctx.fillStyle = 'rgba(0, 0, 0, 0.36)';
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.42)';
         ctx.beginPath();
-        ctx.ellipse(0, isBoss ? 48 : 38, isBoss ? 34 : 22, isBoss ? 10 : 7, 0, 0, Math.PI * 2);
+        ctx.ellipse(0, isBoss ? 52 : 44, isBoss ? 38 : 24, isBoss ? 10 : 7, 0, 0, Math.PI * 2);
         ctx.fill();
       }
 
       if (!isBoss) {
-        // ===== HERO RENDERER (TARIQ, NABIL, RIZAL) =====
+        // ===== ARTICULATED HERO RENDERER (TARIQ, NABIL, RIZAL) =====
         const palette = {
-          tariq: { tunic: '#15803d', trim: '#fbbf24', scarf: '#ecfdf5', headWrap: '#065f46', hair: '#291d18', skin: '#f1c29b', weapon: '#38bdf8' },
-          nabil: { tunic: '#78350f', trim: '#f59e0b', scarf: '#fef3c7', headWrap: '#92400e', hair: '#1c1917', skin: '#eab68c', weapon: '#fbbf24' },
-          rizal: { tunic: '#1e3a8a', trim: '#38bdf8', scarf: '#dc2626', headWrap: '#1d4ed8', hair: '#1f2937', skin: '#e5ae82', weapon: '#60a5fa' }
-        }[type] || { tunic: '#15803d', trim: '#fbbf24', scarf: '#ecfdf5', headWrap: '#065f46', hair: '#291d18', skin: '#f1c29b', weapon: '#38bdf8' };
+          tariq: {
+            tunic: '#15803d', tunicDark: '#14532d', trim: '#fbbf24',
+            scarf: '#ecfdf5', headWrap: '#065f46', hair: '#291d18',
+            skin: '#f1c29b', skinShadow: '#d99b6c', pants: '#1e293b', weaponGlow: '#38bdf8'
+          },
+          nabil: {
+            tunic: '#78350f', tunicDark: '#451a03', trim: '#f59e0b',
+            scarf: '#fef3c7', headWrap: '#92400e', hair: '#1c1917',
+            skin: '#eab68c', skinShadow: '#ce9063', pants: '#292524', weaponGlow: '#fbbf24'
+          },
+          rizal: {
+            tunic: '#1e3a8a', tunicDark: '#172554', trim: '#38bdf8',
+            scarf: '#dc2626', headWrap: '#1d4ed8', hair: '#1f2937',
+            skin: '#e5ae82', skinShadow: '#c98a5b', pants: '#0f172a', weaponGlow: '#60a5fa'
+          }
+        }[type] || {
+          tunic: '#15803d', tunicDark: '#14532d', trim: '#fbbf24',
+          scarf: '#ecfdf5', headWrap: '#065f46', hair: '#291d18',
+          skin: '#f1c29b', skinShadow: '#d99b6c', pants: '#1e293b', weaponGlow: '#38bdf8'
+        };
 
-        // Flowing scarf / cloak tail
-        const wave = Math.sin(time * 5) * 4;
+        // Flowing cape / scarf tail behind shoulders
+        const wave = Math.sin(time * 5.2) * 4.5;
         ctx.fillStyle = palette.scarf;
         ctx.beginPath();
-        ctx.moveTo(-10, -14);
-        ctx.quadraticCurveTo(-28, -8 + wave, -32, 10 + wave);
-        ctx.lineTo(-16, 8);
+        ctx.moveTo(-8, -18);
+        ctx.quadraticCurveTo(-30, -10 + wave, -36, 14 + wave);
+        ctx.lineTo(-16, 10);
         ctx.closePath();
         ctx.fill();
 
-        // Legs (if not portrait)
+        // Articulated Legs & Boots (Athletic combat stance when not portrait)
         if (!isPortrait) {
-          const legSwing = anim === 'walk' ? Math.sin(time * 11) * 7 : 0;
-          ctx.fillStyle = '#1e293b';
-          ctx.fillRect(-10 + legSwing * 0.4, 14, 8, 22);
-          ctx.fillRect(3 - legSwing * 0.4, 14, 8, 22);
-          // Boots
+          const walkSwing = anim === 'walk' ? Math.sin(time * 11) * 7 : 0;
+          // Back leg
+          ctx.save();
+          ctx.translate(-6 - walkSwing * 0.4, 12);
+          ctx.rotate(-0.14);
+          ctx.fillStyle = palette.pants;
+          ctx.beginPath();
+          ctx.roundRect(-4.5, 0, 9, 20, 4);
+          ctx.fill();
           ctx.fillStyle = '#451a03';
-          ctx.fillRect(-11 + legSwing * 0.4, 32, 10, 6);
-          ctx.fillRect(3 - legSwing * 0.4, 32, 10, 6);
+          ctx.beginPath();
+          ctx.roundRect(-5, 18, 12, 12, 3);
+          ctx.fill();
+          ctx.restore();
+
+          // Front leg
+          ctx.save();
+          ctx.translate(6 + walkSwing * 0.4, 12);
+          ctx.rotate(0.16);
+          ctx.fillStyle = palette.pants;
+          ctx.beginPath();
+          ctx.roundRect(-4.5, 0, 9, 20, 4);
+          ctx.fill();
+          ctx.fillStyle = '#78350f';
+          ctx.beginPath();
+          ctx.roundRect(-4, 18, 13, 12, 3);
+          ctx.fill();
+          ctx.restore();
+
+          // Tunic lower skirt hem
+          ctx.fillStyle = palette.tunicDark;
+          ctx.beginPath();
+          ctx.moveTo(-14, 8);
+          ctx.lineTo(14, 8);
+          ctx.lineTo(17, 20);
+          ctx.lineTo(-17, 20);
+          ctx.closePath();
+          ctx.fill();
         }
 
-        // Torso / Tunic
-        ctx.fillStyle = palette.tunic;
-        ctx.beginPath();
-        ctx.roundRect(-15, -16, 30, 32, 8);
-        ctx.fill();
-        ctx.strokeStyle = palette.trim;
-        ctx.lineWidth = 2;
-        ctx.stroke();
-
-        // Belt & Sash
-        ctx.fillStyle = '#451a03';
-        ctx.fillRect(-15, 4, 30, 5);
-        ctx.fillStyle = palette.trim;
-        ctx.fillRect(-3, 3, 6, 7);
-
-        // Staff / Explorer Weapon
+        // Back Arm
         ctx.save();
-        const armAngle = anim === 'attack' ? -0.65 : anim === 'counter' ? -0.35 : 0.15 + Math.sin(time * 3) * 0.04;
-        ctx.translate(12, -4);
-        ctx.rotate(armAngle);
-        ctx.strokeStyle = '#78350f';
-        ctx.lineWidth = 4;
+        ctx.translate(-12, -14);
+        ctx.rotate(anim === 'attack' ? -0.4 : 0.25);
+        ctx.fillStyle = palette.tunicDark;
         ctx.beginPath();
-        ctx.moveTo(-6, 22);
-        ctx.lineTo(14, -26);
-        ctx.stroke();
-        // Glowing tip
-        ctx.fillStyle = palette.weapon;
+        ctx.roundRect(-4, 0, 8, 16, 4);
+        ctx.fill();
+        ctx.fillStyle = palette.skinShadow;
         ctx.beginPath();
-        ctx.arc(15, -28, anim === 'attack' ? 7 : 4.5, 0, Math.PI * 2);
+        ctx.arc(0, 17, 4, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
 
-        // Head
+        // Articulated Torso & Shoulder Pauldrons
+        const torsoGrad = ctx.createLinearGradient(-15, -20, 15, 12);
+        torsoGrad.addColorStop(0, palette.tunic);
+        torsoGrad.addColorStop(1, palette.tunicDark);
+        ctx.fillStyle = torsoGrad;
+        ctx.beginPath();
+        ctx.moveTo(-15, -18);
+        ctx.lineTo(15, -18);
+        ctx.lineTo(13, 10);
+        ctx.lineTo(-13, 10);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = palette.trim;
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+
+        // Chest V-trim & Belt
+        ctx.strokeStyle = palette.trim;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(-7, -18);
+        ctx.lineTo(0, -5);
+        ctx.lineTo(7, -18);
+        ctx.stroke();
+
+        ctx.fillStyle = '#451a03';
+        ctx.fillRect(-14, 5, 28, 5);
+        ctx.fillStyle = palette.trim;
+        ctx.beginPath();
+        ctx.roundRect(-4, 4, 8, 7, 2);
+        ctx.fill();
+
+        // Front Arm + Hero Signature Weapon
+        ctx.save();
+        const armAngle =
+          anim === 'attack' ? -0.85 :
+          anim === 'counter' ? -0.45 :
+          0.12 + Math.sin(time * 3.2) * 0.04;
+        ctx.translate(12, -13);
+        ctx.rotate(armAngle);
+
+        // Upper/lower arm sleeve
+        ctx.fillStyle = palette.tunic;
+        ctx.beginPath();
+        ctx.roundRect(-4, 0, 8.5, 16, 4);
+        ctx.fill();
+        // Hand
         ctx.fillStyle = palette.skin;
         ctx.beginPath();
-        ctx.arc(0, -30, 15, 0, Math.PI * 2);
+        ctx.arc(0.5, 17, 4.2, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Signature Weapon per Hero
+        if (type === 'tariq') {
+          // Glowing Spirit Staff
+          ctx.strokeStyle = '#78350f';
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.moveTo(-4, 34);
+          ctx.lineTo(12, -26);
+          ctx.stroke();
+          // Crystal Staff Head
+          ctx.fillStyle = palette.weaponGlow;
+          ctx.shadowColor = palette.weaponGlow;
+          ctx.shadowBlur = anim === 'attack' ? 14 : 6;
+          ctx.beginPath();
+          ctx.moveTo(13, -36);
+          ctx.lineTo(19, -26);
+          ctx.lineTo(12, -18);
+          ctx.lineTo(6, -27);
+          ctx.closePath();
+          ctx.fill();
+          ctx.shadowBlur = 0;
+        } else if (type === 'nabil') {
+          // Relic Explorer Scimitar / Blade
+          ctx.fillStyle = '#78350f';
+          ctx.fillRect(-2, 13, 5, 10);
+          ctx.fillStyle = '#fbbf24';
+          ctx.fillRect(-6, 11, 13, 3.5);
+          ctx.fillStyle = '#e2e8f0';
+          ctx.beginPath();
+          ctx.moveTo(-2, 11);
+          ctx.quadraticCurveTo(8, -10, 4, -30);
+          ctx.lineTo(-3, -24);
+          ctx.closePath();
+          ctx.fill();
+        } else {
+          // Rizal Vanguard Spear
+          ctx.strokeStyle = '#78350f';
+          ctx.lineWidth = 3.8;
+          ctx.beginPath();
+          ctx.moveTo(-3, 36);
+          ctx.lineTo(10, -28);
+          ctx.stroke();
+          ctx.fillStyle = '#93c5fd';
+          ctx.beginPath();
+          ctx.moveTo(12, -40);
+          ctx.lineTo(16, -24);
+          ctx.lineTo(5, -26);
+          ctx.closePath();
+          ctx.fill();
+        }
+        ctx.restore();
+
+        // Neck
+        ctx.fillStyle = palette.skinShadow;
+        ctx.fillRect(-4, -22, 8, 6);
+
+        // Head with subtle face shading
+        const headGrad = ctx.createRadialGradient(4, -34, 3, 0, -32, 16);
+        headGrad.addColorStop(0, palette.skin);
+        headGrad.addColorStop(1, palette.skinShadow);
+        ctx.fillStyle = headGrad;
+        ctx.beginPath();
+        ctx.arc(0, -32, 14.5, 0, Math.PI * 2);
         ctx.fill();
 
         // Hair / Headband / Hood detail per hero
         if (type === 'tariq') {
-          // Hair + Emerald Headband
           ctx.fillStyle = palette.hair;
           ctx.beginPath();
-          ctx.arc(-1, -33, 15.5, Math.PI * 0.95, Math.PI * 2.05);
+          ctx.arc(-1, -35, 15.2, Math.PI * 0.92, Math.PI * 2.08);
           ctx.fill();
+          // Emerald & Gold Headband
           ctx.fillStyle = palette.headWrap;
-          ctx.fillRect(-15, -38, 30, 6);
+          ctx.beginPath();
+          ctx.roundRect(-14.5, -40, 29, 6.5, 3);
+          ctx.fill();
           ctx.fillStyle = palette.trim;
-          ctx.fillRect(-15, -34, 30, 2);
+          ctx.fillRect(-14, -35.5, 28, 2);
         } else if (type === 'nabil') {
           // Desert Explorer Hood
           ctx.fillStyle = palette.headWrap;
           ctx.beginPath();
-          ctx.arc(0, -31, 17.5, Math.PI * 0.78, Math.PI * 2.22);
+          ctx.arc(-1, -33, 17, Math.PI * 0.76, Math.PI * 2.24);
           ctx.fill();
+          ctx.strokeStyle = palette.trim;
+          ctx.lineWidth = 1.6;
+          ctx.stroke();
         } else {
           // Rizal Spiky Hair + Red Scarf Collar
           ctx.fillStyle = palette.hair;
           ctx.beginPath();
-          ctx.arc(0, -34, 16, Math.PI * 0.9, Math.PI * 2.1);
+          ctx.arc(0, -35, 15.5, Math.PI * 0.88, Math.PI * 2.12);
           ctx.fill();
           ctx.fillStyle = '#dc2626';
           ctx.beginPath();
-          ctx.roundRect(-14, -18, 28, 7, 3);
+          ctx.roundRect(-14, -20, 28, 6.5, 3);
           ctx.fill();
         }
 
         // Expressive Face (Eyes, Eyebrows, Mouth)
         const isBlinking = Math.sin(time * 1.7) > 0.96 && anim === 'idle';
-        // Eyes
         ctx.fillStyle = '#0f172a';
         if (isBlinking) {
-          ctx.fillRect(2, -30, 5, 1.8);
-          ctx.fillRect(10, -30, 4, 1.8);
+          ctx.fillRect(2, -32, 5, 1.8);
+          ctx.fillRect(9.5, -32, 4, 1.8);
         } else {
+          const eyeRadius = anim === 'hurt' ? 2.7 : 2.2;
           ctx.beginPath();
-          ctx.arc(4.5, -30, 2.3, 0, Math.PI * 2);
-          ctx.arc(11.5, -30, 2.1, 0, Math.PI * 2);
+          ctx.arc(4.5, -32, eyeRadius, 0, Math.PI * 2);
+          ctx.arc(11.2, -32, eyeRadius * 0.92, 0, Math.PI * 2);
           ctx.fill();
           // Eye highlight
           ctx.fillStyle = '#ffffff';
           ctx.beginPath();
-          ctx.arc(5.2, -30.7, 0.8, 0, Math.PI * 2);
-          ctx.arc(12.1, -30.7, 0.8, 0, Math.PI * 2);
+          ctx.arc(5.1, -32.7, 0.85, 0, Math.PI * 2);
+          ctx.arc(11.8, -32.7, 0.8, 0, Math.PI * 2);
           ctx.fill();
         }
 
@@ -1041,23 +1019,20 @@
         ctx.lineWidth = 2;
         ctx.beginPath();
         if (anim === 'attack' || anim === 'counter') {
-          // Fierce determined brow
-          ctx.moveTo(1.5, -35);
-          ctx.lineTo(7, -33);
-          ctx.moveTo(14.5, -35);
-          ctx.lineTo(9.5, -33);
+          ctx.moveTo(1.5, -37);
+          ctx.lineTo(7, -34.8);
+          ctx.moveTo(14.2, -37);
+          ctx.lineTo(9.2, -34.8);
         } else if (anim === 'hurt') {
-          // Worried brow
-          ctx.moveTo(1.5, -33);
-          ctx.lineTo(7, -35);
-          ctx.moveTo(14.5, -33);
-          ctx.lineTo(9.5, -35);
+          ctx.moveTo(1.5, -35);
+          ctx.lineTo(7, -37);
+          ctx.moveTo(14.2, -35);
+          ctx.lineTo(9.2, -37);
         } else {
-          // Calm confident brow
-          ctx.moveTo(2, -34);
-          ctx.lineTo(7, -34);
-          ctx.moveTo(9.5, -34);
-          ctx.lineTo(14, -34);
+          ctx.moveTo(2, -36);
+          ctx.lineTo(7, -36);
+          ctx.moveTo(9.2, -36);
+          ctx.lineTo(13.8, -36);
         }
         ctx.stroke();
 
@@ -1066,97 +1041,127 @@
         ctx.fillStyle = '#7c2d12';
         ctx.lineWidth = 1.8;
         if (anim === 'attack') {
-          // Battle shout open mouth
           ctx.beginPath();
-          ctx.ellipse(8, -22, 3.5, 2.6, 0, 0, Math.PI * 2);
+          ctx.ellipse(8, -24, 3.6, 2.7, 0, 0, Math.PI * 2);
           ctx.fill();
         } else if (anim === 'hurt') {
-          // Grimace
           ctx.beginPath();
-          ctx.arc(8, -20, 3.2, Math.PI * 1.1, Math.PI * 1.9);
+          ctx.arc(8, -22, 3.2, Math.PI * 1.1, Math.PI * 1.9);
           ctx.stroke();
         } else {
-          // Confident slight smile
           ctx.beginPath();
-          ctx.arc(8, -23.5, 3.2, 0.15 * Math.PI, 0.85 * Math.PI);
+          ctx.arc(8, -25.5, 3.2, 0.15 * Math.PI, 0.85 * Math.PI);
           ctx.stroke();
         }
 
       } else {
-        // ===== BOSS / GUARDIAN RENDERER =====
+        // ===== IMPOSING ARTICULATED BOSS RENDERER =====
         const bossStyles = {
-          boss_forest: { body: '#14532d', armor: '#65a30d', crystal: '#a3e635', eye: '#fef08a' },
-          boss_rock: { body: '#475569', armor: '#64748b', crystal: '#38bdf8', eye: '#7dd3fc' },
-          boss_gate: { body: '#78350f', armor: '#b45309', crystal: '#fbbf24', eye: '#fde047' },
-          boss_shadow: { body: '#312e81', armor: '#4338ca', crystal: '#c084fc', eye: '#f472b6' },
-          boss_bandit: { body: '#7f1d1d', armor: '#b91c1c', crystal: '#fb923c', eye: '#fde047' }
-        }[type] || { body: '#475569', armor: '#64748b', crystal: '#38bdf8', eye: '#7dd3fc' };
+          boss_forest: { body: '#14532d', bodyDark: '#052e16', armor: '#65a30d', crystal: '#a3e635', eye: '#fef08a' },
+          boss_rock: { body: '#475569', bodyDark: '#1e293b', armor: '#64748b', crystal: '#38bdf8', eye: '#7dd3fc' },
+          boss_gate: { body: '#78350f', bodyDark: '#451a03', armor: '#b45309', crystal: '#fbbf24', eye: '#fde047' },
+          boss_shadow: { body: '#312e81', bodyDark: '#1e1b4b', armor: '#4338ca', crystal: '#c084fc', eye: '#f472b6' },
+          boss_bandit: { body: '#7f1d1d', bodyDark: '#450a0a', armor: '#b91c1c', crystal: '#fb923c', eye: '#fde047' }
+        }[type] || { body: '#475569', bodyDark: '#1e293b', armor: '#64748b', crystal: '#38bdf8', eye: '#7dd3fc' };
 
-        // Bulky Stone/Armored Torso
-        ctx.fillStyle = bossStyles.body;
+        // Boss Legs (when not portrait)
+        if (!isPortrait) {
+          ctx.fillStyle = bossStyles.bodyDark;
+          ctx.beginPath();
+          ctx.roundRect(-20, 22, 15, 26, 5);
+          ctx.roundRect(5, 22, 15, 26, 5);
+          ctx.fill();
+          ctx.strokeStyle = bossStyles.armor;
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        }
+
+        // Bulky Armored Torso
+        const bGrad = ctx.createLinearGradient(-26, -26, 26, 26);
+        bGrad.addColorStop(0, bossStyles.body);
+        bGrad.addColorStop(1, bossStyles.bodyDark);
+        ctx.fillStyle = bGrad;
         ctx.beginPath();
-        ctx.roundRect(-26, -24, 52, 54, 14);
+        ctx.moveTo(-28, -24);
+        ctx.lineTo(28, -24);
+        ctx.lineTo(22, 24);
+        ctx.lineTo(-22, 24);
+        ctx.closePath();
         ctx.fill();
         ctx.strokeStyle = bossStyles.armor;
         ctx.lineWidth = 3;
         ctx.stroke();
 
-        // Shoulder Pauldrons & Glowing Crystals
+        // Core Crystal on Chest
+        ctx.fillStyle = bossStyles.crystal;
+        ctx.beginPath();
+        ctx.moveTo(0, -12);
+        ctx.lineTo(9, 0);
+        ctx.lineTo(0, 12);
+        ctx.lineTo(-9, 0);
+        ctx.closePath();
+        ctx.fill();
+
+        // Shoulder Pauldrons & Spikes
         ctx.fillStyle = bossStyles.armor;
         ctx.beginPath();
-        ctx.arc(-26, -14, 13, 0, Math.PI * 2);
-        ctx.arc(26, -14, 13, 0, Math.PI * 2);
+        ctx.arc(-28, -14, 14, 0, Math.PI * 2);
+        ctx.arc(28, -14, 14, 0, Math.PI * 2);
         ctx.fill();
 
         ctx.fillStyle = bossStyles.crystal;
         ctx.beginPath();
-        ctx.moveTo(-28, -28);
+        ctx.moveTo(-30, -32);
         ctx.lineTo(-22, -16);
-        ctx.lineTo(-34, -16);
+        ctx.lineTo(-36, -16);
         ctx.closePath();
-        ctx.moveTo(28, -28);
-        ctx.lineTo(34, -16);
+        ctx.moveTo(30, -32);
+        ctx.lineTo(36, -16);
         ctx.lineTo(22, -16);
         ctx.closePath();
         ctx.fill();
 
-        // Heavy Fists
-        const fistPush = anim === 'attack' ? 24 : 0;
+        // Articulated Heavy Arms & Fists
+        const fistPush = anim === 'attack' ? 32 : 0;
+        ctx.fillStyle = bossStyles.body;
+        ctx.beginPath();
+        ctx.roundRect(22, -12, 14 + fistPush * 0.6, 26, 7);
+        ctx.fill();
         ctx.fillStyle = bossStyles.armor;
         ctx.beginPath();
-        ctx.arc(28 + fistPush, 6, 12, 0, Math.PI * 2);
+        ctx.arc(32 + fistPush, 12, 13, 0, Math.PI * 2);
         ctx.fill();
 
         // Boss Head
         ctx.fillStyle = bossStyles.body;
         ctx.beginPath();
-        ctx.roundRect(-18, -48, 36, 26, 9);
+        ctx.roundRect(-18, -50, 36, 26, 9);
         ctx.fill();
         ctx.strokeStyle = bossStyles.armor;
         ctx.lineWidth = 2.5;
         ctx.stroke();
 
-        // Forehead Crystal
+        // Forehead Crystal Horn
         ctx.fillStyle = bossStyles.crystal;
         ctx.beginPath();
-        ctx.moveTo(0, -54);
-        ctx.lineTo(6, -44);
+        ctx.moveTo(0, -58);
+        ctx.lineTo(7, -45);
         ctx.lineTo(0, -38);
-        ctx.lineTo(-6, -44);
+        ctx.lineTo(-7, -45);
         ctx.closePath();
         ctx.fill();
 
-        // Glowing Expressive Boss Eyes & Brow
+        // Glowing Expressive Boss Eyes
         ctx.fillStyle = bossStyles.eye;
         ctx.beginPath();
-        ctx.ellipse(5, -35, 3.8, anim === 'hurt' ? 1.8 : 3, 0, 0, Math.PI * 2);
-        ctx.ellipse(14, -35, 3.2, anim === 'hurt' ? 1.8 : 2.8, 0, 0, Math.PI * 2);
+        ctx.ellipse(5, -36, 3.8, anim === 'hurt' ? 1.8 : 3.1, 0, 0, Math.PI * 2);
+        ctx.ellipse(14, -36, 3.2, anim === 'hurt' ? 1.8 : 2.8, 0, 0, Math.PI * 2);
         ctx.fill();
 
-        // Angry / Roaring Mouth
+        // Roaring Mouth
         ctx.fillStyle = '#0f172a';
         ctx.beginPath();
-        ctx.roundRect(1, -28, 15, anim === 'attack' ? 6 : 3.5, 2);
+        ctx.roundRect(1, -29, 15, anim === 'attack' ? 7 : 3.5, 2);
         ctx.fill();
       }
 
@@ -1790,7 +1795,8 @@
       d.prepElapsed = 0;
 
       document.getElementById('duelQuestionPanel').classList.add('hidden');
-      document.getElementById('duelFeedbackBanner').classList.add('hidden');
+      document.getElementById('duelStatusBanner').classList.add('hidden');
+      document.getElementById('duelTimerBox').classList.remove('hidden');
 
       const banner = document.getElementById('duelPrepBanner');
       const tag = document.getElementById('duelPrepTag');
@@ -1806,13 +1812,13 @@
         tag.className = 'inline-block px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-widest bg-amber-500/20 text-amber-300 border border-amber-400/40 mb-2';
         msg.textContent = 'Kumpulkan fokusmu... hantam balik dengan mufradat!';
         phaseBadge.textContent = 'FASE MENYERANG';
-        phaseBadge.className = 'mt-1.5 inline-block px-2 py-0.5 rounded text-[11px] font-bold uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-400/40';
+        phaseBadge.className = 'mt-1 inline-block px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-400/40';
       } else {
         tag.textContent = 'GILIRAN BERTAHAN';
         tag.className = 'inline-block px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-widest bg-rose-500/20 text-rose-300 border border-rose-400/40 mb-2';
         msg.textContent = 'Waspada! Bayangan lawan bergerak mendekat—bersiaplah menghindar!';
         phaseBadge.textContent = 'FASE BERTAHAN';
-        phaseBadge.className = 'mt-1.5 inline-block px-2 py-0.5 rounded text-[11px] font-bold uppercase tracking-wider bg-rose-500/20 text-rose-300 border border-rose-400/40';
+        phaseBadge.className = 'mt-1 inline-block px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-rose-500/20 text-rose-300 border border-rose-400/40';
       }
     }
 
@@ -1860,7 +1866,8 @@
 
       // Update UI
       document.getElementById('duelPrepBanner').classList.add('hidden');
-      document.getElementById('duelFeedbackBanner').classList.add('hidden');
+      document.getElementById('duelStatusBanner').classList.add('hidden');
+      document.getElementById('duelTimerBox').classList.remove('hidden');
       document.getElementById('duelQuestionPanel').classList.remove('hidden');
 
       document.getElementById('duelArabicWord').textContent = targetWord.ar;
@@ -1870,7 +1877,7 @@
       btns.forEach((btn, idx) => {
         btn.disabled = false;
         btn.className =
-          'duel-opt-btn flex items-center gap-3 px-4 py-3 rounded-xl bg-slate-900/95 hover:bg-slate-800 border-2 border-slate-600 hover:border-amber-400 text-left transition cursor-pointer shadow-lg';
+          'duel-opt-btn flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-slate-900/95 hover:bg-slate-800 border-2 border-slate-600 hover:border-amber-400 text-left transition cursor-pointer shadow-lg';
         btn.querySelector('.opt-text').textContent = combined[idx].idn;
       });
 
@@ -1902,11 +1909,134 @@
         btn.disabled = true;
         if (idx === d.correctIndex) {
           btn.className =
-            'duel-opt-btn flex items-center gap-3 px-4 py-3 rounded-xl bg-emerald-950/95 border-2 border-emerald-400 text-left shadow-lg';
+            'duel-opt-btn flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-emerald-950/95 border-2 border-emerald-400 text-left shadow-lg';
         } else if (idx === optIndex && !isCorrect) {
           btn.className =
-            'duel-opt-btn flex items-center gap-3 px-4 py-3 rounded-xl bg-rose-950/95 border-2 border-rose-500 text-left shadow-lg';
+            'duel-opt-btn flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-rose-950/95 border-2 border-rose-500 text-left shadow-lg';
         }
+      });
+
+      let title = '';
+      let detail = '';
+      let bannerBorder = 'border-amber-400';
+
+      if (isCorrect) {
+        d.correctCounts[d.currentWord.id] = (d.correctCounts[d.currentWord.id] || 0) + 1;
+        saveMastery(d.currentWord.id);
+      }
+
+      if (d.turnType === 'attack') {
+        if (isCorrect) {
+          let dmg = 10;
+          let tier = 'LIGHT STRIKE!';
+          if (elapsed <= 2.0) {
+            dmg = 35;
+            tier = 'LIGHTNING STRIKE!';
+            bannerBorder = 'border-sky-400';
+            SoundFX.lightningStrike();
+            d.slashEffect = { color: '#38bdf8', power: 1.45, timer: 0.6 };
+          } else if (elapsed <= 4.0) {
+            dmg = 20;
+            tier = 'SOLID HIT!';
+            bannerBorder = 'border-amber-400';
+            SoundFX.solidHit();
+            d.slashEffect = { color: '#fbbf24', power: 1.05, timer: 0.5 };
+          } else {
+            dmg = 10;
+            tier = 'LIGHT STRIKE!';
+            bannerBorder = 'border-emerald-400';
+            SoundFX.lightHit();
+            d.slashEffect = { color: '#34d399', power: 0.8, timer: 0.4 };
+          }
+          state.bossHp = Math.max(0, state.bossHp - dmg);
+          d.heroAnim = 'attack';
+          d.bossAnim = 'hurt';
+          d.animTimer = 0;
+          d.screenShake = dmg >= 35 ? 12 : 6;
+          title = `${tier} Jawab cepat ${elapsed.toFixed(1)}s`;
+          detail = `Serangan masuk ke lawan! "${d.currentWord.ar}" = "${d.currentWord.idn}".`;
+          // Clean damage number ONLY above Boss's head
+          d.floatingText = { text: `-${dmg}`, color: '#fbbf24', side: 'boss', timer: 1.25 };
+        } else {
+          SoundFX.hurt();
+          d.heroAnim = 'attack';
+          d.bossAnim = 'dodge';
+          d.animTimer = 0;
+          bannerBorder = 'border-slate-500';
+          title = isTimeout ? 'WAKTU HABIS! Serangan Meleset' : 'SERANGAN MELESET! Jawaban Salah';
+          detail = `Arti benar "${d.currentWord.ar}" (${d.currentWord.tr}) adalah "${d.currentWord.idn}".`;
+          d.floatingText = { text: '0', color: '#94a3b8', side: 'boss', timer: 1.25 };
+        }
+      } else {
+        // DEFENSE PHASE
+        if (isCorrect) {
+          if (elapsed <= 1.0) {
+            SoundFX.dodgeCounter();
+            state.bossHp = Math.max(0, state.bossHp - 5);
+            d.heroAnim = 'counter';
+            d.bossAnim = 'hurt';
+            d.animTimer = 0;
+            d.screenShake = 6;
+            bannerBorder = 'border-sky-400';
+            title = `COUNTER-ATTACK! Tangkisan kilat ${elapsed.toFixed(1)}s`;
+            detail = 'Serangan lawan ditangkis balik dengan refleks kilat!';
+            d.floatingText = { text: '-5', color: '#38bdf8', side: 'boss', timer: 1.25 };
+          } else if (elapsed <= 2.0) {
+            SoundFX.dodgeCounter();
+            d.heroAnim = 'dodge';
+            d.bossAnim = 'attack';
+            d.animTimer = 0;
+            bannerBorder = 'border-emerald-400';
+            title = `MENGHINDAR BERSIH! Refleks cepat ${elapsed.toFixed(1)}s`;
+            detail = 'Kamu berhasil menghindari serangan lawan tanpa tergores!';
+            d.floatingText = { text: '0', color: '#34d399', side: 'hero', timer: 1.25 };
+          } else if (elapsed <= 3.5) {
+            SoundFX.hurt();
+            state.heroHp = Math.max(0, state.heroHp - 10);
+            d.heroAnim = 'hurt';
+            d.bossAnim = 'attack';
+            d.animTimer = 0;
+            d.screenShake = 6;
+            bannerBorder = 'border-amber-400';
+            title = `KESEREMPET! Terlambat menghindar (${elapsed.toFixed(1)}s)`;
+            detail = 'Pertahanan agak terlambat, serangan lawan masih menyerempet.';
+            d.floatingText = { text: '-10', color: '#fbbf24', side: 'hero', timer: 1.25 };
+          } else {
+            SoundFX.hurt();
+            state.heroHp = Math.max(0, state.heroHp - 20);
+            d.heroAnim = 'hurt';
+            d.bossAnim = 'attack';
+            d.animTimer = 0;
+            d.screenShake = 9;
+            bannerBorder = 'border-orange-500';
+            title = `TERTANGKIS TERLAMBAT! (${elapsed.toFixed(1)}s)`;
+            detail = 'Hampir kehabisan waktu, benturan serangan terasa berat.';
+            d.floatingText = { text: '-20', color: '#f97316', side: 'hero', timer: 1.25 };
+          }
+        } else {
+          SoundFX.hurt();
+          state.heroHp = Math.max(0, state.heroHp - 30);
+          d.heroAnim = 'hurt';
+          d.bossAnim = 'attack';
+          d.animTimer = 0;
+          d.screenShake = 14;
+          bannerBorder = 'border-rose-500';
+          title = isTimeout ? 'TERKENA TELAK! Waktu Habis' : 'TERKENA TELAK! Jawaban Salah';
+          detail = `Arti benar "${d.currentWord.ar}" (${d.currentWord.tr}) adalah "${d.currentWord.idn}".`;
+          d.floatingText = { text: '-30', color: '#f43f5e', side: 'hero', timer: 1.25 };
+        }
+      }
+
+      updateDuelHpBars();
+
+      // Hide circular timer and show status/reason banner in the exact top-center slot
+      document.getElementById('duelTimerBox').classList.add('hidden');
+      const statusBanner = document.getElementById('duelStatusBanner');
+      statusBanner.className = `max-w-md w-full bg-slate-950/95 border-2 ${bannerBorder} rounded-2xl px-4 py-2.5 text-center shadow-[0_0_25px_rgba(0,0,0,0.85)] backdrop-blur-md`;
+      document.getElementById('duelStatusTitle').textContent = title;
+      document.getElementById('duelStatusDetail').textContent = detail;
+      statusBanner.classList.remove('hidden');
+    }
       });
 
       let title = '';
@@ -2304,22 +2434,22 @@
         ctx.fillStyle = 'rgba(2, 6, 23, 0.42)';
         ctx.fillRect(0, 0, w, h);
 
-        // Arena Floor Platforms
+        // Arena Floor Platforms (Raised above bottom quiz panel so full characters are 100% visible)
         const heroX = w * 0.28;
         const bossX = w * 0.72;
-        const groundY = h * 0.54;
+        const groundY = h * 0.45;
 
-        ctx.fillStyle = 'rgba(15, 23, 42, 0.6)';
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.65)';
         ctx.beginPath();
-        ctx.ellipse(heroX, groundY + 56, 75, 18, 0, 0, Math.PI * 2);
-        ctx.ellipse(bossX, groundY + 66, 95, 22, 0, 0, Math.PI * 2);
+        ctx.ellipse(heroX, groundY + 52, 72, 16, 0, 0, Math.PI * 2);
+        ctx.ellipse(bossX, groundY + 60, 92, 20, 0, 0, Math.PI * 2);
         ctx.fill();
 
-        // Draw Hero & Boss with Expressive Combat Animations
+        // Draw Hero & Boss with Articulated Combat Animations
         drawExpressiveCharacter(ctx, {
           x: heroX,
           y: groundY,
-          scale: 1.75,
+          scale: 1.55,
           facing: 1,
           type: mission.id,
           anim: d.heroAnim,
@@ -2329,8 +2459,8 @@
 
         drawExpressiveCharacter(ctx, {
           x: bossX,
-          y: groundY - 8,
-          scale: 1.85,
+          y: groundY - 6,
+          scale: 1.65,
           facing: -1,
           type: getBossVisualType(mapData.bgStyle),
           anim: d.bossAnim,
@@ -2355,15 +2485,15 @@
           ctx.restore();
         }
 
-        // Floating Damage / Dodge Callout
+        // Clean Floating Damage Number ONLY above the target's head
         if (d.floatingText) {
           const fx = d.floatingText.side === 'boss' ? bossX : heroX;
-          const fy = groundY - 110 - (1.1 - d.floatingText.timer) * 28;
+          const fy = groundY - 96 - (1.25 - d.floatingText.timer) * 24;
           ctx.save();
-          ctx.font = '900 28px Inter, sans-serif';
+          ctx.font = '900 32px "Plus Jakarta Sans", sans-serif';
           ctx.textAlign = 'center';
           ctx.strokeStyle = '#020617';
-          ctx.lineWidth = 6;
+          ctx.lineWidth = 7;
           ctx.strokeText(d.floatingText.text, fx, fy);
           ctx.fillStyle = d.floatingText.color;
           ctx.fillText(d.floatingText.text, fx, fy);
