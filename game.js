@@ -78,7 +78,6 @@
     const homeBg = document.getElementById("home-bg-layer");
     grid.innerHTML = "";
 
-    // Langsung muat & pasang latar utama beranda (home-default.png)
     getLoadedImage(MUFROQUEST_DATA.homeBackgrounds.default, img => {
       if (homeBg.classList.contains("theme-default")) {
         homeBg.style.backgroundImage = `url('${img.src}')`;
@@ -321,6 +320,109 @@
     }
   }
 
+  function getElementColor(missionId) {
+    if (missionId === "tariq") return "#34d399";
+    if (missionId === "nabil") return "#fbbf24";
+    if (missionId === "rizal") return "#38bdf8";
+    return "#f59e0b";
+  }
+
+  function drawEnergyShield(ctx, x, y, scale, facing, color, alpha = 0.85, cracked = false) {
+    ctx.save();
+    ctx.translate(x, y - 48 * scale);
+    ctx.scale(facing * scale, scale);
+    ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+
+    const rx = 56;
+    const ry = 88;
+    const shieldX = 28;
+
+    const grad = ctx.createRadialGradient(shieldX, 0, 12, shieldX, 0, ry);
+    grad.addColorStop(0, "rgba(255, 255, 255, 0.05)");
+    grad.addColorStop(0.75, color + "33");
+    grad.addColorStop(1, color + "cc");
+
+    ctx.fillStyle = grad;
+    ctx.strokeStyle = cracked ? "#fca5a5" : "#e0f2fe";
+    ctx.lineWidth = cracked ? 2.5 : 3.5;
+
+    ctx.beginPath();
+    ctx.ellipse(shieldX, 0, rx * 0.58, ry, 0, -Math.PI * 0.46, Math.PI * 0.46);
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.ellipse(shieldX, 0, rx * 0.55, ry * 0.96, 0, -Math.PI * 0.44, Math.PI * 0.44);
+    ctx.fill();
+
+    // Garis runic/heksagonal tipis di perisai
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 1.6;
+    [-36, 0, 36].forEach(yy => {
+      ctx.beginPath();
+      ctx.arc(shieldX - 4, yy, 11, -0.7, 0.7);
+      ctx.stroke();
+    });
+
+    // Efek retak kalau perisai pecah / tembus
+    if (cracked) {
+      ctx.strokeStyle = "#fee2e2";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(shieldX + 24, -22);
+      ctx.lineTo(shieldX + 10, -6);
+      ctx.lineTo(shieldX + 20, 8);
+      ctx.lineTo(shieldX + 5, 26);
+      ctx.stroke();
+    }
+
+    ctx.restore();
+  }
+
+  function drawSwordWaveProjectile(ctx, p) {
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    ctx.scale(p.dir, 1);
+
+    const pulse = 0.9 + Math.sin(p.phase * 14) * 0.12;
+    ctx.scale(pulse, pulse);
+
+    // Cahaya aura luar
+    ctx.shadowColor = p.color;
+    ctx.shadowBlur = 18;
+
+    // Ekor energi melengkung
+    const trailGrad = ctx.createLinearGradient(-56, 0, 18, 0);
+    trailGrad.addColorStop(0, "rgba(255, 255, 255, 0)");
+    trailGrad.addColorStop(0.6, p.color + "88");
+    trailGrad.addColorStop(1, "#ffffff");
+
+    ctx.strokeStyle = trailGrad;
+    ctx.lineWidth = 11;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.arc(-8, 0, 44, -0.85, 0.85);
+    ctx.stroke();
+
+    // Mata tebasan bulan sabit tajam di depan
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.arc(4, 0, 46, -0.78, 0.78);
+    ctx.stroke();
+
+    // Percikan kecil di ujung tebasan
+    ctx.fillStyle = "#ffffff";
+    [[-0.65, 48], [0, 50], [0.65, 48]].forEach(([ang, rad]) => {
+      const sx = 4 + Math.cos(ang) * rad * 0.35;
+      const sy = Math.sin(ang) * rad;
+      ctx.beginPath();
+      ctx.arc(sx, sy, 3.2, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    ctx.restore();
+  }
+
   function drawCharacterFigure(ctx, x, y, opts) {
     const {
       colors,
@@ -541,7 +643,7 @@
     state.animFrameId = requestAnimationFrame(loopExploration);
   }
 
-  // === 7. MODE DUEL 6 DETIK + JEDA PERSIAPAN 3 DETIK ===
+  // === 7. MODE DUEL 6 DETIK + JEDA PERSIAPAN + PROYEKTIL TEBASAN & PERISAI ===
   function startDuel() {
     if (state.animFrameId) cancelAnimationFrame(state.animFrameId);
     state.mapState = null;
@@ -572,6 +674,8 @@
       bossPose: "idle",
       shakeTimer: 0,
       slashEffect: null,
+      projectile: null,
+      shield: null,
       floatingDamages: []
     };
 
@@ -597,6 +701,9 @@
     ds.timer = 2.6;
     ds.heroPose = "idle";
     ds.bossPose = "idle";
+    ds.shield = ds.phase === "defend"
+      ? { target: "hero", color: getElementColor(state.mission.id), timer: 999, cracked: false, blockedFlash: 0 }
+      : null;
 
     document.getElementById("duel-quiz-panel").classList.add("hidden");
     document.getElementById("duel-status-banner").classList.add("hidden");
@@ -608,13 +715,13 @@
     if (ds.phase === "attack") {
       document.getElementById("duel-prep-badge").textContent = "GILIRAN MENYERANG";
       document.getElementById("duel-prep-title").textContent = `${state.mission.heroName.toUpperCase()} BERSIAP MENYERANG!`;
-      document.getElementById("duel-prep-sub").textContent = "Jawab cepat dalam 6 detik untuk tebasan maksimal!";
+      document.getElementById("duel-prep-sub").textContent = "Jawab cepat dalam 6 detik untuk menembakkan tebasan energi!";
       document.getElementById("duel-hero-phase-badge").textContent = "⚔️ PENYERANG";
       document.getElementById("duel-boss-phase-badge").textContent = "🛡️ BERTAHAN";
     } else {
       document.getElementById("duel-prep-badge").textContent = "GILIRAN BERTAHAN";
       document.getElementById("duel-prep-title").textContent = `${ds.mapData.boss.name.toUpperCase()} BERSIAP MENERJANG!`;
-      document.getElementById("duel-prep-sub").textContent = "Jawab kilat untuk menangkis & melakukan counter!";
+      document.getElementById("duel-prep-sub").textContent = "Aktifkan tangkisan kilat agar perisai menahan serangan!";
       document.getElementById("duel-hero-phase-badge").textContent = "🛡️ BERTAHAN";
       document.getElementById("duel-boss-phase-badge").textContent = "⚔️ PENYERANG";
     }
@@ -680,17 +787,36 @@
     state.duelState.floatingDamages.push({ x, y, text, color, alpha: 1.0 });
   }
 
+  function spawnSwordWave(fromX, toX, y, dir, color, onImpact) {
+    const ds = state.duelState;
+    const distance = Math.abs(toX - fromX);
+    const travelFrames = 22; // ~0.36 detik melesat ke lawan
+    ds.projectile = {
+      x: fromX + dir * 55,
+      y,
+      targetX: toX,
+      vx: (dir * distance) / travelFrames,
+      dir,
+      color,
+      phase: 0,
+      framesLeft: travelFrames,
+      onImpact
+    };
+  }
+
   function resolveDuelAnswer(isCorrect, clickedBtn = null, isTimeout = false) {
     const ds = state.duelState;
     if (ds.subState !== "question") return;
     ds.subState = "resolve";
-    ds.timer = 1.9;
+    ds.timer = 2.05;
 
     const elapsed = Number((ds.questionDuration - Math.max(0, ds.timer_snapshot ?? 0)).toFixed(1));
     const canvas = document.getElementById("duel-canvas");
+    const groundY = canvas.height * 0.56 - 42;
     const heroX = canvas.width * 0.28;
     const bossX = canvas.width * 0.72;
-    const headY = canvas.height * 0.56 - 145;
+    const hitY = groundY - 45;
+    const headY = groundY - 145;
 
     document.querySelectorAll(".option-btn").forEach(b => {
       b.disabled = true;
@@ -716,20 +842,27 @@
         if (elapsed <= 2.0) { dmg = 35; label = "⚡ LIGHTNING STRIKE!"; }
         else if (elapsed <= 4.0) { dmg = 20; label = "⚔️ SOLID HIT!"; }
 
-        ds.bossHp = Math.max(0, ds.bossHp - dmg);
-        ds.heroOffsetX = 140;
+        const waveColor = dmg === 35 ? "#38bdf8" : (dmg === 20 ? "#fbbf24" : getElementColor(state.mission.id));
+        ds.heroOffsetX = 75;
         ds.heroPose = "attack";
-        ds.bossPose = "hit";
-        ds.shakeTimer = 14;
-        ds.slashEffect = { x: bossX, y: headY + 65, timer: 18, color: dmg === 35 ? "#38bdf8" : "#fbbf24" };
-        addFloatingDamage(bossX, headY, `-${dmg} HP`, "#fbbf24");
-        playTone(dmg === 35 ? 820 : 620, 0.2);
+        playTone(dmg === 35 ? 820 : 620, 0.18);
+
+        spawnSwordWave(heroX + 65, bossX - 45, hitY, 1, waveColor, () => {
+          ds.bossHp = Math.max(0, ds.bossHp - dmg);
+          ds.bossPose = "hit";
+          ds.bossOffsetX = 36;
+          ds.shakeTimer = dmg === 35 ? 16 : 11;
+          ds.slashEffect = { x: bossX, y: hitY, timer: 16, color: waveColor };
+          addFloatingDamage(bossX, headY, `-${dmg} HP`, "#fbbf24");
+          playTone(220, 0.14, "triangle", 0.14);
+          updateDuelHpBars();
+        });
 
         banner.classList.add("success");
         bTitle.textContent = `${label} (${elapsed}s)`;
         bSub.textContent = `Tepat! "${ds.currentWord.ar}" berarti "${ds.currentWord.id}".`;
       } else {
-        ds.heroOffsetX = 60;
+        ds.heroOffsetX = 45;
         ds.heroPose = "attack";
         addFloatingDamage(bossX, headY, "0 HP (MISS)", "#94a3b8");
         playTone(210, 0.22, "sawtooth");
@@ -739,64 +872,106 @@
         bSub.textContent = `Arti yang benar dari "${ds.currentWord.ar}" adalah "${ds.currentWord.id}".`;
       }
     } else {
+      // Fase Bertahan: Boss menembakkan tebasan energi ke arah Hero yang punya perisai
+      const bossWaveColor = ds.mapData.boss.accent || "#f97316";
+      ds.bossOffsetX = -65;
+      ds.bossPose = "attack";
+      playTone(340, 0.16, "sawtooth", 0.1);
+
+      if (!ds.shield) {
+        ds.shield = { target: "hero", color: getElementColor(state.mission.id), timer: 999, cracked: false, blockedFlash: 0 };
+      }
+
       if (isCorrect && elapsed <= 1.0) {
-        ds.bossHp = Math.max(0, ds.bossHp - 5);
-        ds.bossOffsetX = -90;
-        ds.heroPose = "attack";
-        ds.bossPose = "hit";
-        ds.shakeTimer = 10;
-        addFloatingDamage(heroX, headY, "0 HP (PARRY)", "#34d399");
-        addFloatingDamage(bossX, headY, "-5 HP COUNTER", "#38bdf8");
-        playTone(760, 0.2);
+        // Tangkisan sempurna: perisai memantulkan balik -5 HP ke Boss
+        spawnSwordWave(bossX - 65, heroX + 65, hitY, -1, bossWaveColor, () => {
+          ds.shield.blockedFlash = 20;
+          ds.shield.timer = 35;
+          ds.shakeTimer = 10;
+          addFloatingDamage(heroX, headY, "0 HP (PARRY)", "#34d399");
+          playTone(880, 0.18);
+
+          // Efek pantulan balik ke Boss
+          spawnSwordWave(heroX + 65, bossX - 45, hitY, 1, "#38bdf8", () => {
+            ds.bossHp = Math.max(0, ds.bossHp - 5);
+            ds.bossPose = "hit";
+            ds.bossOffsetX = 24;
+            addFloatingDamage(bossX, headY, "-5 HP COUNTER", "#38bdf8");
+            updateDuelHpBars();
+          });
+        });
 
         banner.classList.add("success");
         bTitle.textContent = `🛡️ PERFECT PARRY & COUNTER! (${elapsed}s)`;
-        bSub.textContent = `Tangkisan kilat memantulkan -5 HP ke ${ds.mapData.boss.name}!`;
+        bSub.textContent = `Perisai memantulkan -5 HP ke ${ds.mapData.boss.name}!`;
       } else if (isCorrect && elapsed <= 2.0) {
-        ds.bossOffsetX = -110;
-        ds.heroOffsetX = -35;
-        addFloatingDamage(heroX, headY, "0 HP (DODGE)", "#34d399");
-        playTone(640, 0.16);
+        // Menghindar / perisai menahan penuh
+        spawnSwordWave(bossX - 65, heroX + 65, hitY, -1, bossWaveColor, () => {
+          ds.shield.blockedFlash = 18;
+          ds.shield.timer = 30;
+          ds.heroOffsetX = -22;
+          addFloatingDamage(heroX, headY, "0 HP (BLOCK)", "#34d399");
+          playTone(640, 0.16);
+        });
 
         banner.classList.add("success");
-        bTitle.textContent = `💨 MENGHINDAR BERSIH! (${elapsed}s)`;
-        bSub.textContent = `Refleks cepat menghindari serangan "${ds.currentWord.ar}" (${ds.currentWord.id}).`;
+        bTitle.textContent = `🛡️ SERANGAN DITAHAN PERISAI! (${elapsed}s)`;
+        bSub.textContent = `Refleks tepat menahan "${ds.currentWord.ar}" (${ds.currentWord.id}).`;
       } else if (isCorrect && elapsed <= 3.5) {
-        state.heroHp = Math.max(0, state.heroHp - 10);
-        ds.bossOffsetX = -120;
-        ds.heroPose = "hit";
-        ds.shakeTimer = 10;
-        addFloatingDamage(heroX, headY, "-10 HP", "#fbbf24");
-        playTone(300, 0.18, "sawtooth");
+        // Perisai retak, kena -10 HP
+        spawnSwordWave(bossX - 65, heroX + 35, hitY, -1, bossWaveColor, () => {
+          ds.shield.cracked = true;
+          ds.shield.timer = 26;
+          state.heroHp = Math.max(0, state.heroHp - 10);
+          ds.heroPose = "hit";
+          ds.heroOffsetX = -24;
+          ds.shakeTimer = 10;
+          ds.slashEffect = { x: heroX, y: hitY, timer: 14, color: "#fbbf24" };
+          addFloatingDamage(heroX, headY, "-10 HP", "#fbbf24");
+          playTone(300, 0.18, "sawtooth");
+          updateDuelHpBars();
+        });
 
-        bTitle.textContent = `⚠️ KESEREMPET! (${elapsed}s)`;
+        bTitle.textContent = `⚠️ PERISAI RETAK! (${elapsed}s)`;
         bSub.textContent = `Tangkisan agak terlambat, terkena -10 HP.`;
       } else if (isCorrect) {
-        state.heroHp = Math.max(0, state.heroHp - 20);
-        ds.bossOffsetX = -130;
-        ds.heroPose = "hit";
-        ds.shakeTimer = 14;
-        addFloatingDamage(heroX, headY, "-20 HP", "#f97316");
-        playTone(240, 0.22, "sawtooth");
+        // Pertahanan tembus, kena -20 HP
+        spawnSwordWave(bossX - 65, heroX + 35, hitY, -1, bossWaveColor, () => {
+          ds.shield.cracked = true;
+          ds.shield.timer = 28;
+          state.heroHp = Math.max(0, state.heroHp - 20);
+          ds.heroPose = "hit";
+          ds.heroOffsetX = -32;
+          ds.shakeTimer = 14;
+          ds.slashEffect = { x: heroX, y: hitY, timer: 16, color: "#f97316" };
+          addFloatingDamage(heroX, headY, "-20 HP", "#f97316");
+          playTone(240, 0.22, "sawtooth");
+          updateDuelHpBars();
+        });
 
         banner.classList.add("danger");
         bTitle.textContent = `💥 PERTAHANAN TEMBUS! (${elapsed}s)`;
         bSub.textContent = `Terlalu lambat menahan serangan, terkena -20 HP.`;
       } else {
-        state.heroHp = Math.max(0, state.heroHp - 30);
-        ds.bossOffsetX = -140;
-        ds.heroPose = "hit";
-        ds.shakeTimer = 18;
-        addFloatingDamage(heroX, headY, "-30 HP CRITICAL", "#ef4444");
-        playTone(170, 0.28, "sawtooth");
+        // Salah / habis waktu: perisai hancur, kena -30 HP
+        spawnSwordWave(bossX - 65, heroX + 35, hitY, -1, bossWaveColor, () => {
+          ds.shield.cracked = true;
+          ds.shield.timer = 24;
+          state.heroHp = Math.max(0, state.heroHp - 30);
+          ds.heroPose = "hit";
+          ds.heroOffsetX = -40;
+          ds.shakeTimer = 18;
+          ds.slashEffect = { x: heroX, y: hitY, timer: 18, color: "#ef4444" };
+          addFloatingDamage(heroX, headY, "-30 HP CRITICAL", "#ef4444");
+          playTone(170, 0.28, "sawtooth");
+          updateDuelHpBars();
+        });
 
         banner.classList.add("danger");
         bTitle.textContent = isTimeout ? "💀 WAKTU HABIS! CRITICAL HIT!" : "💀 SALAH JAWAB! CRITICAL HIT!";
         bSub.textContent = `Arti "${ds.currentWord.ar}" adalah "${ds.currentWord.id}". Kamu terkena -30 HP!`;
       }
     }
-
-    updateDuelHpBars();
   }
 
   function loopDuel() {
@@ -822,7 +997,7 @@
       }
     } else if (ds.subState === "prep" && ds.timer <= 0) {
       startDuelQuestion();
-    } else if (ds.subState === "resolve" && ds.timer <= 0) {
+    } else if (ds.subState === "resolve" && ds.timer <= 0 && !ds.projectile) {
       if (ds.bossHp <= 0) {
         handleStageVictory();
         return;
@@ -835,6 +1010,18 @@
       }
       ds.phase = ds.phase === "attack" ? "defend" : "attack";
       enterDuelPrepPhase();
+    }
+
+    // Update gerak proyektil tebasan
+    if (ds.projectile) {
+      ds.projectile.x += ds.projectile.vx;
+      ds.projectile.phase += 0.05;
+      ds.projectile.framesLeft--;
+      if (ds.projectile.framesLeft <= 0) {
+        const impactCb = ds.projectile.onImpact;
+        ds.projectile = null;
+        if (impactCb) impactCb();
+      }
     }
 
     ds.heroOffsetX *= 0.88;
@@ -882,6 +1069,20 @@
       isHit: ds.bossPose === "hit",
       isBoss: true
     });
+
+    // Render perisai energi di depan karakter saat fase bertahan
+    if (ds.shield && ds.shield.timer > 0) {
+      if (ds.shield.timer < 500) ds.shield.timer--;
+      if (ds.shield.blockedFlash > 0) ds.shield.blockedFlash--;
+      const shieldAlpha = ds.shield.timer < 15 ? ds.shield.timer / 15 : (ds.shield.blockedFlash > 0 ? 1 : 0.78);
+      drawEnergyShield(ctx, heroX, groundY, 1.35, 1, ds.shield.color, shieldAlpha, ds.shield.cracked);
+      if (ds.shield.timer === 0) ds.shield = null;
+    }
+
+    // Render proyektil tebasan yang sedang meluncur
+    if (ds.projectile) {
+      drawSwordWaveProjectile(ctx, ds.projectile);
+    }
 
     if (ds.slashEffect && ds.slashEffect.timer > 0) {
       ds.slashEffect.timer--;
