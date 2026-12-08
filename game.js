@@ -35,24 +35,192 @@
     });
   }
 
-  // === 2. AUDIO SFX SEDERHANA (WEB AUDIO API) ===
+  // === 2. AUDIO ENGINE (WEB AUDIO API SYNTH + BGM) ===
   let soundEnabled = true;
   let audioCtx = null;
-  function playTone(freq, duration = 0.14, type = "triangle", gainVal = 0.12) {
-    if (!soundEnabled) return;
+  let noiseBuffer = null;
+  let bgmTimer = null;
+  let currentBgmMode = "none"; // "none" | "explore" | "duel"
+  let bgmStep = 0;
+
+  function ensureAudio() {
+    if (!soundEnabled) return null;
     try {
-      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = type;
-      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-      gain.gain.setValueAtTime(gainVal, audioCtx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start();
-      osc.stop(audioCtx.currentTime + duration);
-    } catch (_) {}
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+      if (!noiseBuffer) {
+        const bufferSize = audioCtx.sampleRate * 1.0;
+        noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+        const data = noiseBuffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = Math.random() * 2 - 1;
+        }
+      }
+      return audioCtx;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function playNote(freq, startOffset = 0, duration = 0.16, type = "triangle", gainVal = 0.12, slideTo = null) {
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    const now = ctx.currentTime + startOffset;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+    if (slideTo) {
+      osc.frequency.exponentialRampToValueAtTime(Math.max(20, slideTo), now + duration);
+    }
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.linearRampToValueAtTime(gainVal, now + 0.012);
+    gain.gain.exponentialRampToValueAtTime(0.0008, now + duration);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + duration + 0.02);
+  }
+
+  function playFilteredNoise(startOffset = 0, duration = 0.22, filterType = "bandpass", startFreq = 900, endFreq = 260, gainVal = 0.14) {
+    const ctx = ensureAudio();
+    if (!ctx || !noiseBuffer) return;
+    const now = ctx.currentTime + startOffset;
+    const src = ctx.createBufferSource();
+    src.buffer = noiseBuffer;
+
+    const filter = ctx.createBiquadFilter();
+    filter.type = filterType;
+    filter.frequency.setValueAtTime(startFreq, now);
+    filter.frequency.exponentialRampToValueAtTime(Math.max(40, endFreq), now + duration);
+    filter.Q.value = 1.6;
+
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.linearRampToValueAtTime(gainVal, now + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.0008, now + duration);
+
+    src.connect(filter);
+    filter.connect(gain);
+    gain.connect(ctx.destination);
+    src.start(now);
+    src.stop(now + duration + 0.02);
+  }
+
+  function playSfx(name) {
+    if (!soundEnabled) return;
+    switch (name) {
+      case "ui_click":
+        playNote(580, 0, 0.07, "sine", 0.08, 760);
+        break;
+      case "mission_start":
+        playNote(440, 0, 0.11, "triangle", 0.11);
+        playNote(554.37, 0.09, 0.11, "triangle", 0.11);
+        playNote(659.25, 0.18, 0.2, "triangle", 0.13);
+        break;
+      case "scroll_collect":
+        playNote(659.25, 0, 0.09, "sine", 0.11);
+        playNote(880, 0.07, 0.1, "sine", 0.11);
+        playNote(1318.5, 0.14, 0.22, "triangle", 0.12);
+        break;
+      case "boss_encounter":
+        playNote(220, 0, 0.18, "sawtooth", 0.11, 165);
+        playNote(164.81, 0.16, 0.28, "sawtooth", 0.13, 110);
+        break;
+      case "slash_light":
+        playFilteredNoise(0, 0.2, "bandpass", 1500, 320, 0.15);
+        playNote(520, 0, 0.14, "triangle", 0.09, 240);
+        break;
+      case "slash_solid":
+        playFilteredNoise(0, 0.24, "bandpass", 2100, 380, 0.18);
+        playNote(680, 0, 0.18, "sawtooth", 0.09, 290);
+        break;
+      case "slash_lightning":
+        playFilteredNoise(0, 0.28, "bandpass", 3200, 460, 0.2);
+        playNote(980, 0, 0.12, "sine", 0.12, 1480);
+        playNote(740, 0.08, 0.18, "sawtooth", 0.09, 320);
+        break;
+      case "boss_slash":
+        playFilteredNoise(0, 0.26, "lowpass", 1100, 220, 0.18);
+        playNote(260, 0, 0.22, "sawtooth", 0.11, 115);
+        break;
+      case "miss":
+        playFilteredNoise(0, 0.16, "bandpass", 900, 420, 0.09);
+        playNote(310, 0.05, 0.18, "triangle", 0.08, 190);
+        break;
+      case "impact_hit":
+        playFilteredNoise(0, 0.18, "lowpass", 650, 90, 0.22);
+        playNote(150, 0, 0.2, "sine", 0.18, 46);
+        break;
+      case "shield_block":
+        playNote(987.77, 0, 0.12, "triangle", 0.13, 1318.5);
+        playNote(1479.98, 0.04, 0.24, "sine", 0.11);
+        break;
+      case "shield_parry":
+        playNote(1046.5, 0, 0.09, "sine", 0.14);
+        playNote(1567.98, 0.05, 0.14, "triangle", 0.14);
+        playNote(2093.0, 0.1, 0.28, "sine", 0.12);
+        break;
+      case "shield_crack":
+        playFilteredNoise(0, 0.22, "highpass", 1800, 700, 0.16);
+        playNote(420, 0, 0.12, "sawtooth", 0.11, 180);
+        playNote(140, 0.06, 0.2, "sine", 0.15, 52);
+        break;
+      case "tick_urgent":
+        playNote(880, 0, 0.045, "sine", 0.07);
+        break;
+      case "stage_victory":
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
+          playNote(f, idx * 0.11, idx === 3 ? 0.36 : 0.13, "triangle", 0.13);
+        });
+        break;
+      case "game_over":
+        [392.0, 349.23, 311.13, 261.63].forEach((f, idx) => {
+          playNote(f, idx * 0.18, idx === 3 ? 0.45 : 0.18, "sawtooth", 0.09);
+        });
+        break;
+    }
+  }
+
+  function setBgmMode(mode) {
+    if (currentBgmMode === mode && bgmTimer) return;
+    currentBgmMode = mode;
+    bgmStep = 0;
+    if (bgmTimer) {
+      clearInterval(bgmTimer);
+      bgmTimer = null;
+    }
+    if (!soundEnabled || mode === "none") return;
+
+    if (mode === "explore") {
+      // Pola petualangan Hijaz / makam Timur Tengah lembut
+      const notes = [293.66, 311.13, 369.99, 392.0, 440.0, 392.0, 369.99, 311.13];
+      bgmTimer = setInterval(() => {
+        if (!soundEnabled || currentBgmMode !== "explore") return;
+        const freq = notes[bgmStep % notes.length];
+        playNote(freq, 0, 0.34, "sine", 0.026);
+        if (bgmStep % 4 === 0) {
+          playNote(146.83, 0, 0.55, "triangle", 0.022);
+        }
+        bgmStep++;
+      }, 480);
+    } else if (mode === "duel") {
+      // Ritme duel cepat & tegang
+      const bass = [146.83, 146.83, 174.61, 146.83, 196.0, 174.61, 155.56, 130.81];
+      bgmTimer = setInterval(() => {
+        if (!soundEnabled || currentBgmMode !== "duel") return;
+        const freq = bass[bgmStep % bass.length];
+        playNote(freq, 0, 0.16, "triangle", 0.032);
+        if (bgmStep % 2 === 1) {
+          playFilteredNoise(0, 0.05, "highpass", 3500, 2500, 0.018);
+        }
+        bgmStep++;
+      }, 240);
+    }
   }
 
   // === 3. STATE UTAMA ===
@@ -153,7 +321,8 @@
 
   // === 5. ALUR MISI & NARASI ===
   function startMission(missionId) {
-    playTone(520, 0.15);
+    playSfx("mission_start");
+    setBgmMode("explore");
     state.mission = MUFROQUEST_DATA.missions.find(m => m.id === missionId);
     state.mapIndex = 0;
     state.heroHp = 100;
@@ -177,6 +346,8 @@
 
   // === 6. MODE EKSPLORASI PETA PENUH LAYAR ===
   function enterExplorationMap() {
+    playSfx("ui_click");
+    setBgmMode("explore");
     showScreen("screen-map");
     const canvas = document.getElementById("map-canvas");
     canvas.width = window.innerWidth;
@@ -249,7 +420,7 @@
       if (!s.collected && Math.hypot(ms.player.x - s.x, ms.player.y - s.y) < 72) {
         s.collected = true;
         ms.collectedCount++;
-        playTone(660, 0.16);
+        playSfx("scroll_collect");
         showMapToast(s.word);
         updateMapHud();
         return;
@@ -257,7 +428,7 @@
     }
 
     if (ms.collectedCount >= 8 && Math.hypot(ms.player.x - ms.bossPos.x, ms.player.y - ms.bossPos.y) < 105) {
-      playTone(440, 0.22, "sawtooth");
+      playSfx("boss_encounter");
       startDuel();
     }
   }
@@ -354,7 +525,6 @@
     ctx.ellipse(shieldX, 0, rx * 0.55, ry * 0.96, 0, -Math.PI * 0.44, Math.PI * 0.44);
     ctx.fill();
 
-    // Garis runic/heksagonal tipis di perisai
     ctx.strokeStyle = color;
     ctx.lineWidth = 1.6;
     [-36, 0, 36].forEach(yy => {
@@ -363,7 +533,6 @@
       ctx.stroke();
     });
 
-    // Efek retak kalau perisai pecah / tembus
     if (cracked) {
       ctx.strokeStyle = "#fee2e2";
       ctx.lineWidth = 2.5;
@@ -386,11 +555,9 @@
     const pulse = 0.9 + Math.sin(p.phase * 14) * 0.12;
     ctx.scale(pulse, pulse);
 
-    // Cahaya aura luar
     ctx.shadowColor = p.color;
     ctx.shadowBlur = 18;
 
-    // Ekor energi melengkung
     const trailGrad = ctx.createLinearGradient(-56, 0, 18, 0);
     trailGrad.addColorStop(0, "rgba(255, 255, 255, 0)");
     trailGrad.addColorStop(0.6, p.color + "88");
@@ -403,14 +570,12 @@
     ctx.arc(-8, 0, 44, -0.85, 0.85);
     ctx.stroke();
 
-    // Mata tebasan bulan sabit tajam di depan
     ctx.strokeStyle = "#ffffff";
     ctx.lineWidth = 5;
     ctx.beginPath();
     ctx.arc(4, 0, 46, -0.78, 0.78);
     ctx.stroke();
 
-    // Percikan kecil di ujung tebasan
     ctx.fillStyle = "#ffffff";
     [[-0.65, 48], [0, 50], [0.65, 48]].forEach(([ang, rad]) => {
       const sx = 4 + Math.cos(ang) * rad * 0.35;
@@ -439,7 +604,6 @@
     ctx.save();
     ctx.translate(x, y + bob);
 
-    // Bayangan pijakan
     ctx.fillStyle = "rgba(0,0,0,0.35)";
     ctx.beginPath();
     ctx.ellipse(0, 46 * scale, 28 * scale, 9 * scale, 0, 0, Math.PI * 2);
@@ -647,6 +811,7 @@
   function startDuel() {
     if (state.animFrameId) cancelAnimationFrame(state.animFrameId);
     state.mapState = null;
+    setBgmMode("duel");
     showScreen("screen-duel");
 
     const canvas = document.getElementById("duel-canvas");
@@ -664,6 +829,7 @@
       phase: "attack",
       subState: "prep",
       timer: 2.6,
+      lastUrgentTick: 3,
       questionDuration: 6.0,
       currentWord: null,
       lastWordAr: null,
@@ -699,6 +865,7 @@
     const ds = state.duelState;
     ds.subState = "prep";
     ds.timer = 2.6;
+    ds.lastUrgentTick = 3;
     ds.heroPose = "idle";
     ds.bossPose = "idle";
     ds.shield = ds.phase === "defend"
@@ -750,6 +917,7 @@
     const ds = state.duelState;
     ds.subState = "question";
     ds.timer = ds.questionDuration;
+    ds.lastUrgentTick = 3;
     ds.currentWord = pickWeightedWord();
 
     document.getElementById("duel-prep-overlay").classList.add("hidden");
@@ -790,7 +958,7 @@
   function spawnSwordWave(fromX, toX, y, dir, color, onImpact) {
     const ds = state.duelState;
     const distance = Math.abs(toX - fromX);
-    const travelFrames = 22; // ~0.36 detik melesat ke lawan
+    const travelFrames = 22;
     ds.projectile = {
       x: fromX + dir * 55,
       y,
@@ -838,14 +1006,14 @@
 
     if (ds.phase === "attack") {
       if (isCorrect) {
-        let dmg = 10, label = "LIGHT STRIKE!";
-        if (elapsed <= 2.0) { dmg = 35; label = "⚡ LIGHTNING STRIKE!"; }
-        else if (elapsed <= 4.0) { dmg = 20; label = "⚔️ SOLID HIT!"; }
+        let dmg = 10, label = "LIGHT STRIKE!", sfxName = "slash_light";
+        if (elapsed <= 2.0) { dmg = 35; label = "⚡ LIGHTNING STRIKE!"; sfxName = "slash_lightning"; }
+        else if (elapsed <= 4.0) { dmg = 20; label = "⚔️ SOLID HIT!"; sfxName = "slash_solid"; }
 
         const waveColor = dmg === 35 ? "#38bdf8" : (dmg === 20 ? "#fbbf24" : getElementColor(state.mission.id));
         ds.heroOffsetX = 75;
         ds.heroPose = "attack";
-        playTone(dmg === 35 ? 820 : 620, 0.18);
+        playSfx(sfxName);
 
         spawnSwordWave(heroX + 65, bossX - 45, hitY, 1, waveColor, () => {
           ds.bossHp = Math.max(0, ds.bossHp - dmg);
@@ -854,7 +1022,7 @@
           ds.shakeTimer = dmg === 35 ? 16 : 11;
           ds.slashEffect = { x: bossX, y: hitY, timer: 16, color: waveColor };
           addFloatingDamage(bossX, headY, `-${dmg} HP`, "#fbbf24");
-          playTone(220, 0.14, "triangle", 0.14);
+          playSfx("impact_hit");
           updateDuelHpBars();
         });
 
@@ -865,38 +1033,36 @@
         ds.heroOffsetX = 45;
         ds.heroPose = "attack";
         addFloatingDamage(bossX, headY, "0 HP (MISS)", "#94a3b8");
-        playTone(210, 0.22, "sawtooth");
+        playSfx("miss");
 
         banner.classList.add("danger");
         bTitle.textContent = isTimeout ? "WAKTU HABIS! SERANGAN MELESET" : "JAWABAN KELIRU! SERANGAN MELESET";
         bSub.textContent = `Arti yang benar dari "${ds.currentWord.ar}" adalah "${ds.currentWord.id}".`;
       }
     } else {
-      // Fase Bertahan: Boss menembakkan tebasan energi ke arah Hero yang punya perisai
       const bossWaveColor = ds.mapData.boss.accent || "#f97316";
       ds.bossOffsetX = -65;
       ds.bossPose = "attack";
-      playTone(340, 0.16, "sawtooth", 0.1);
+      playSfx("boss_slash");
 
       if (!ds.shield) {
         ds.shield = { target: "hero", color: getElementColor(state.mission.id), timer: 999, cracked: false, blockedFlash: 0 };
       }
 
       if (isCorrect && elapsed <= 1.0) {
-        // Tangkisan sempurna: perisai memantulkan balik -5 HP ke Boss
         spawnSwordWave(bossX - 65, heroX + 65, hitY, -1, bossWaveColor, () => {
           ds.shield.blockedFlash = 20;
           ds.shield.timer = 35;
           ds.shakeTimer = 10;
           addFloatingDamage(heroX, headY, "0 HP (PARRY)", "#34d399");
-          playTone(880, 0.18);
+          playSfx("shield_parry");
 
-          // Efek pantulan balik ke Boss
           spawnSwordWave(heroX + 65, bossX - 45, hitY, 1, "#38bdf8", () => {
             ds.bossHp = Math.max(0, ds.bossHp - 5);
             ds.bossPose = "hit";
             ds.bossOffsetX = 24;
             addFloatingDamage(bossX, headY, "-5 HP COUNTER", "#38bdf8");
+            playSfx("impact_hit");
             updateDuelHpBars();
           });
         });
@@ -905,20 +1071,18 @@
         bTitle.textContent = `🛡️ PERFECT PARRY & COUNTER! (${elapsed}s)`;
         bSub.textContent = `Perisai memantulkan -5 HP ke ${ds.mapData.boss.name}!`;
       } else if (isCorrect && elapsed <= 2.0) {
-        // Menghindar / perisai menahan penuh
         spawnSwordWave(bossX - 65, heroX + 65, hitY, -1, bossWaveColor, () => {
           ds.shield.blockedFlash = 18;
           ds.shield.timer = 30;
           ds.heroOffsetX = -22;
           addFloatingDamage(heroX, headY, "0 HP (BLOCK)", "#34d399");
-          playTone(640, 0.16);
+          playSfx("shield_block");
         });
 
         banner.classList.add("success");
         bTitle.textContent = `🛡️ SERANGAN DITAHAN PERISAI! (${elapsed}s)`;
         bSub.textContent = `Refleks tepat menahan "${ds.currentWord.ar}" (${ds.currentWord.id}).`;
       } else if (isCorrect && elapsed <= 3.5) {
-        // Perisai retak, kena -10 HP
         spawnSwordWave(bossX - 65, heroX + 35, hitY, -1, bossWaveColor, () => {
           ds.shield.cracked = true;
           ds.shield.timer = 26;
@@ -928,14 +1092,13 @@
           ds.shakeTimer = 10;
           ds.slashEffect = { x: heroX, y: hitY, timer: 14, color: "#fbbf24" };
           addFloatingDamage(heroX, headY, "-10 HP", "#fbbf24");
-          playTone(300, 0.18, "sawtooth");
+          playSfx("shield_crack");
           updateDuelHpBars();
         });
 
         bTitle.textContent = `⚠️ PERISAI RETAK! (${elapsed}s)`;
         bSub.textContent = `Tangkisan agak terlambat, terkena -10 HP.`;
       } else if (isCorrect) {
-        // Pertahanan tembus, kena -20 HP
         spawnSwordWave(bossX - 65, heroX + 35, hitY, -1, bossWaveColor, () => {
           ds.shield.cracked = true;
           ds.shield.timer = 28;
@@ -945,7 +1108,7 @@
           ds.shakeTimer = 14;
           ds.slashEffect = { x: heroX, y: hitY, timer: 16, color: "#f97316" };
           addFloatingDamage(heroX, headY, "-20 HP", "#f97316");
-          playTone(240, 0.22, "sawtooth");
+          playSfx("shield_crack");
           updateDuelHpBars();
         });
 
@@ -953,7 +1116,6 @@
         bTitle.textContent = `💥 PERTAHANAN TEMBUS! (${elapsed}s)`;
         bSub.textContent = `Terlalu lambat menahan serangan, terkena -20 HP.`;
       } else {
-        // Salah / habis waktu: perisai hancur, kena -30 HP
         spawnSwordWave(bossX - 65, heroX + 35, hitY, -1, bossWaveColor, () => {
           ds.shield.cracked = true;
           ds.shield.timer = 24;
@@ -963,7 +1125,7 @@
           ds.shakeTimer = 18;
           ds.slashEffect = { x: heroX, y: hitY, timer: 18, color: "#ef4444" };
           addFloatingDamage(heroX, headY, "-30 HP CRITICAL", "#ef4444");
-          playTone(170, 0.28, "sawtooth");
+          playSfx("shield_crack");
           updateDuelHpBars();
         });
 
@@ -992,6 +1154,14 @@
       ring.style.stroke = ds.timer <= 2.0 ? "#ef4444" : "#f59e0b";
       document.getElementById("duel-timer-text").textContent = `${Math.max(0, ds.timer).toFixed(1)}s`;
 
+      if (ds.timer <= 2.0 && ds.timer > 0) {
+        const secCeil = Math.ceil(ds.timer);
+        if (secCeil < ds.lastUrgentTick) {
+          ds.lastUrgentTick = secCeil;
+          playSfx("tick_urgent");
+        }
+      }
+
       if (ds.timer <= 0) {
         resolveDuelAnswer(false, null, true);
       }
@@ -1005,6 +1175,8 @@
       if (state.heroHp <= 0) {
         ds.subState = "done";
         state.duelState = null;
+        setBgmMode("none");
+        playSfx("game_over");
         showScreen("screen-gameover");
         return;
       }
@@ -1012,7 +1184,6 @@
       enterDuelPrepPhase();
     }
 
-    // Update gerak proyektil tebasan
     if (ds.projectile) {
       ds.projectile.x += ds.projectile.vx;
       ds.projectile.phase += 0.05;
@@ -1070,7 +1241,6 @@
       isBoss: true
     });
 
-    // Render perisai energi di depan karakter saat fase bertahan
     if (ds.shield && ds.shield.timer > 0) {
       if (ds.shield.timer < 500) ds.shield.timer--;
       if (ds.shield.blockedFlash > 0) ds.shield.blockedFlash--;
@@ -1079,7 +1249,6 @@
       if (ds.shield.timer === 0) ds.shield = null;
     }
 
-    // Render proyektil tebasan yang sedang meluncur
     if (ds.projectile) {
       drawSwordWaveProjectile(ctx, ds.projectile);
     }
@@ -1120,7 +1289,8 @@
   function handleStageVictory() {
     const completedMap = state.mission.maps[state.mapIndex];
     state.duelState = null;
-    playTone(780, 0.3);
+    setBgmMode("explore");
+    playSfx("stage_victory");
 
     if (state.mapIndex < state.mission.maps.length - 1) {
       document.getElementById("trans-title").textContent = `${completedMap.name} Berhasil Diamankan!`;
@@ -1142,12 +1312,15 @@
     renderDictionary();
 
     document.getElementById("btn-open-dict").addEventListener("click", () => {
+      playSfx("ui_click");
       document.getElementById("modal-dict").classList.remove("hidden");
     });
     document.getElementById("btn-map-dict").addEventListener("click", () => {
+      playSfx("ui_click");
       document.getElementById("modal-dict").classList.remove("hidden");
     });
     document.getElementById("btn-close-dict").addEventListener("click", () => {
+      playSfx("ui_click");
       document.getElementById("modal-dict").classList.add("hidden");
     });
 
@@ -1159,20 +1332,30 @@
     });
 
     document.getElementById("btn-open-help").addEventListener("click", () => {
+      playSfx("ui_click");
       document.getElementById("modal-help").classList.remove("hidden");
     });
     document.getElementById("btn-close-help").addEventListener("click", () => {
+      playSfx("ui_click");
       document.getElementById("modal-help").classList.add("hidden");
     });
 
     document.getElementById("btn-toggle-sound").addEventListener("click", e => {
       soundEnabled = !soundEnabled;
       e.currentTarget.textContent = soundEnabled ? "🔊" : "🔇";
+      if (soundEnabled) {
+        playSfx("ui_click");
+        if (state.duelState) setBgmMode("duel");
+        else if (state.mission) setBgmMode("explore");
+      } else {
+        setBgmMode("none");
+      }
     });
 
     document.getElementById("btn-start-map").addEventListener("click", enterExplorationMap);
 
     document.getElementById("btn-next-stage").addEventListener("click", () => {
+      playSfx("ui_click");
       state.mapIndex++;
       state.heroHp = Math.min(state.heroMaxHp, state.heroHp + 35);
       openStageNarration();
@@ -1184,9 +1367,11 @@
     });
 
     const goHome = () => {
+      playSfx("ui_click");
       if (state.animFrameId) cancelAnimationFrame(state.animFrameId);
       state.mapState = null;
       state.duelState = null;
+      setBgmMode("none");
       showScreen("screen-home");
     };
     document.getElementById("btn-map-home").addEventListener("click", goHome);
